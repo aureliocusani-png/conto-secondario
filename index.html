@@ -36,7 +36,8 @@
       color: #f1f5f9 !important;
       box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.45) !important;
     }
-    html.dark form {
+    html.dark form,
+    html.dark .sub-panel {
       background-color: #0f172a !important;
       border-color: #334155 !important;
     }
@@ -303,6 +304,44 @@
           </div>
         </div>
 
+        <!-- CALCOLO GUIDATO SCARTO STIPENDIO / MUTUO -->
+        <div class="sub-panel bg-slate-50 p-4 rounded-xl border border-slate-200 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Calcolo Guidato Scarto (Stipendio / Mutuo / Voci Fisse)</h3>
+              <p class="text-xs text-slate-500">Inserisci l'importo reale accredito/addebitato nel mese: la differenza rispetto alla base fissa viene registrata automaticamente negli Extra.</p>
+            </div>
+            <span id="scarto-preview-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 tabular-nums">
+              Inserisci importo reale per calcolare lo scarto
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Voce di Riferimento</label>
+              <select id="scarto-rec-select" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Mese di Riferimento</label>
+              <input type="month" id="scarto-month" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Base Fissa nel Mese</label>
+              <input type="text" id="scarto-base-display" readonly class="w-full px-3 py-1.5 bg-slate-100 border border-slate-300 rounded-lg text-sm tabular-nums font-medium cursor-not-allowed" value="€ 0,00" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Importo Reale (€)</label>
+              <input type="number" step="0.01" min="0" id="scarto-actual-amount" placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+            </div>
+            <div>
+              <button type="button" id="btn-save-scarto" class="w-full px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">
+                Registra Scarto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM EXTRA MANUALE -->
         <form id="extra-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
           <input type="hidden" id="extra-id" />
           <div>
@@ -792,6 +831,13 @@
       return `${d}/${m}/${y}`;
     }
 
+    function defaultDateForMonth(ym) {
+      if (ym === currentYM) return currentDate;
+      const [y, m] = ym.split("-").map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      return `${ym}-${String(lastDay).padStart(2, "0")}`;
+    }
+
     function recurringAppliesToMonth(item, targetIdx) {
       if (!item.active || !item.amount || item.amount <= 0) return false;
       const startIdx = ymToIndex(item.start);
@@ -808,6 +854,177 @@
         default: return false;
       }
     }
+
+    /* --- LOGICA CALCOLO GUIDATO SCARTO --- */
+    function populateScartoSelector() {
+      const sel = document.getElementById("scarto-rec-select");
+      const prevVal = sel.value;
+      sel.innerHTML = "";
+
+      const candidates = [...state.recurringItems].sort((a, b) => {
+        const score = (item) => {
+          const n = (item.name || "").toLowerCase();
+          if (n.includes("stipendio")) return 0;
+          if (n.includes("mutuo")) return 1;
+          return 2;
+        };
+        return score(a) - score(b);
+      });
+
+      if (!candidates.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Nessuna voce disponibile in Sezione 1";
+        sel.appendChild(opt);
+        return;
+      }
+
+      candidates.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        const sign = item.type === "income" ? "+" : "-";
+        opt.textContent = `${item.name} (${sign}${fmtEuro(item.amount)}/mese)`;
+        sel.appendChild(opt);
+      });
+
+      if (prevVal && candidates.some(i => i.id === prevVal)) {
+        sel.value = prevVal;
+      }
+
+      if (!document.getElementById("scarto-month").value) {
+        document.getElementById("scarto-month").value = currentYM;
+      }
+
+      updateScartoPreview();
+    }
+
+    function computeScartoData() {
+      const recId = document.getElementById("scarto-rec-select").value;
+      const ym = document.getElementById("scarto-month").value || currentYM;
+      const actualRaw = document.getElementById("scarto-actual-amount").value;
+      const recItem = state.recurringItems.find(i => i.id === recId);
+
+      if (!recItem) {
+        return { valid: false, reason: "Seleziona una voce fissa", baseAmount: 0 };
+      }
+
+      const targetIdx = ymToIndex(ym);
+      const applies = recurringAppliesToMonth(recItem, targetIdx);
+      const baseAmount = applies ? (Number(recItem.amount) || 0) : 0;
+
+      if (actualRaw === "" || actualRaw === null) {
+        return { valid: false, reason: "Inserisci importo reale", baseAmount, recItem, ym, applies };
+      }
+
+      const actualAmount = parseFloat(actualRaw);
+      if (!Number.isFinite(actualAmount) || actualAmount < 0) {
+        return { valid: false, reason: "Importo non valido", baseAmount, recItem, ym, applies };
+      }
+
+      // Per Entrata (es. Stipendio): reale - base (+ se maggiore, - se minore)
+      // Per Uscita (es. Mutuo): base - reale (+ se rata reale è più bassa della base, - se rata reale è più alta)
+      const signedImpact = recItem.type === "income"
+        ? (actualAmount - baseAmount)
+        : (baseAmount - actualAmount);
+
+      const roundedImpact = Math.round(signedImpact * 100) / 100;
+
+      return {
+        valid: true,
+        recItem,
+        ym,
+        applies,
+        baseAmount,
+        actualAmount,
+        signedImpact: roundedImpact,
+        extraType: roundedImpact >= 0 ? "income" : "expense",
+        extraAmount: Math.abs(roundedImpact)
+      };
+    }
+
+    function updateScartoPreview() {
+      const data = computeScartoData();
+      const baseInput = document.getElementById("scarto-base-display");
+      const badge = document.getElementById("scarto-preview-badge");
+
+      if (!data.recItem) {
+        baseInput.value = "€ 0,00";
+        badge.textContent = "Nessuna voce fissa selezionata";
+        badge.className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 tabular-nums";
+        return;
+      }
+
+      baseInput.value = data.applies
+        ? fmtEuro(data.baseAmount)
+        : `€ 0,00 (non attiva in ${formatYmLabel(data.ym)})`;
+
+      if (!data.valid) {
+        badge.textContent = data.reason;
+        badge.className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 tabular-nums";
+        return;
+      }
+
+      if (data.extraAmount === 0) {
+        badge.textContent = "Nessuno scarto (importo reale uguale alla base)";
+        badge.className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 tabular-nums";
+        return;
+      }
+
+      const sign = data.signedImpact > 0 ? "+" : "-";
+      const labelType = data.signedImpact > 0 ? "Entrata Extra" : "Uscita Extra";
+      badge.textContent = `Scarto: ${sign}${fmtEuro(data.extraAmount)} (${labelType})`;
+      badge.className = data.signedImpact > 0
+        ? "text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 tabular-nums"
+        : "text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 tabular-nums";
+    }
+
+    document.getElementById("scarto-rec-select").addEventListener("change", updateScartoPreview);
+    document.getElementById("scarto-month").addEventListener("change", updateScartoPreview);
+    document.getElementById("scarto-actual-amount").addEventListener("input", updateScartoPreview);
+
+    document.getElementById("btn-save-scarto").addEventListener("click", async () => {
+      const data = computeScartoData();
+      if (!data.valid) {
+        alert("Inserisci un importo reale valido prima di registrare lo scarto.");
+        return;
+      }
+
+      const scartoKey = `${data.recItem.id}_${data.ym}`;
+      const existingIdx = state.extraItems.findIndex(item => item.scartoKey === scartoKey);
+
+      if (data.extraAmount === 0) {
+        if (existingIdx > -1) {
+          state.extraItems.splice(existingIdx, 1);
+          await saveStateToDb();
+          alert(`Scarto pari a zero: rimossa l'eventuale voce di scarto precedente per ${data.recItem.name} (${formatYmLabel(data.ym)}).`);
+        } else {
+          alert("Lo scarto è pari a € 0,00: nessuna voce extra da registrare.");
+        }
+        document.getElementById("scarto-actual-amount").value = "";
+        updateScartoPreview();
+        return;
+      }
+
+      const desc = `Scarto ${data.recItem.name} (Reale ${fmtEuro(data.actualAmount)} vs Base ${fmtEuro(data.baseAmount)})`;
+      const newExtra = {
+        id: existingIdx > -1 ? state.extraItems[existingIdx].id : ("extra-" + Date.now()),
+        scartoKey,
+        date: defaultDateForMonth(data.ym),
+        name: desc,
+        type: data.extraType,
+        amount: data.extraAmount
+      };
+
+      if (existingIdx > -1) {
+        state.extraItems[existingIdx] = newExtra;
+      } else {
+        state.extraItems.push(newExtra);
+      }
+
+      document.getElementById("scarto-actual-amount").value = "";
+      updateScartoPreview();
+      await saveStateToDb();
+    });
 
     function groupExtraByMonth() {
       const byMonth = {};
@@ -924,6 +1141,7 @@
       }
 
       renderRecurringTable();
+      populateScartoSelector();
       renderExtraSection();
 
       const { rows, currentMonthBalance, finalBalance } = calculateProjection();
@@ -1257,6 +1475,7 @@
     document.getElementById("extra-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("extra-id").value;
+      const existing = id ? state.extraItems.find(i => i.id === id) : null;
       const item = {
         id: id || "extra-" + Date.now(),
         date: document.getElementById("extra-date").value || currentDate,
@@ -1264,6 +1483,7 @@
         type: document.getElementById("extra-type").value,
         amount: parseFloat(document.getElementById("extra-amount").value) || 0
       };
+      if (existing && existing.scartoKey) item.scartoKey = existing.scartoKey;
 
       if (id) {
         const idx = state.extraItems.findIndex(i => i.id === id);
