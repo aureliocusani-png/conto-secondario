@@ -498,7 +498,10 @@
         return;
       }
 
-      if (user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()) {
+      const currentEmail = (user.email || "").trim().toLowerCase();
+      const allowedEmail = ALLOWED_EMAIL.trim().toLowerCase();
+
+      if (currentEmail !== allowedEmail) {
         isLoggedIn = false;
         await signOut(auth);
         loginError.textContent = `Accesso negato per ${user.email}. Account non autorizzato.`;
