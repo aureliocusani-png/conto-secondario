@@ -456,7 +456,23 @@
       appId: "1:150085693859:web:71514fc4f4788124112a16"
     };
 
-    const ALLOWED_EMAIL = "aurelio.cusani@gmail.com";
+    // Hash SHA-256 dell'email autorizzata (evita di esporre l'indirizzo in chiaro nel codice pubblico)
+    const ALLOWED_EMAIL_SHA256 = "ec2836f4750c10f9cea8f926e0e8c65462c21e641ab1093e557a0d5df542dfdd";
+
+    async function sha256Hex(value) {
+      const data = new TextEncoder().encode(String(value || "").trim().toLowerCase());
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -559,19 +575,18 @@
         return;
       }
 
-      const currentEmail = (user.email || "").trim().toLowerCase();
-      const allowedEmail = ALLOWED_EMAIL.trim().toLowerCase();
+      const emailHash = await sha256Hex(user.email || "");
 
-      if (currentEmail !== allowedEmail) {
+      if (emailHash !== ALLOWED_EMAIL_SHA256) {
         isLoggedIn = false;
         await signOut(auth);
-        loginError.textContent = `Accesso negato per ${user.email}. Account non autorizzato.`;
+        loginError.textContent = "Accesso negato: account Google non autorizzato.";
         loginError.classList.remove("hidden");
         return;
       }
 
       isLoggedIn = true;
-      document.getElementById("user-email").textContent = user.email;
+      document.getElementById("user-email").textContent = "Account verificato";
       loginScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
       initFirestoreSync();
@@ -921,8 +936,6 @@
         return { valid: false, reason: "Importo non valido", baseAmount, recItem, ym, applies };
       }
 
-      // Per Entrata (es. Stipendio): reale - base (+ se maggiore, - se minore)
-      // Per Uscita (es. Mutuo): base - reale (+ se rata reale è più bassa della base, - se rata reale è più alta)
       const signedImpact = recItem.type === "income"
         ? (actualAmount - baseAmount)
         : (baseAmount - actualAmount);
@@ -1174,19 +1187,19 @@
 
         tr.innerHTML = `
           <td class="py-2.5 px-3">
-            <button data-rec-toggle="${item.id}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+            <button data-rec-toggle="${escapeHtml(item.id)}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
               ${item.active ? "Attiva" : "Sospesa"}
             </button>
           </td>
-          <td class="py-2.5 px-3 font-medium text-slate-900">${item.name}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-600">${freqLabels[item.freq] || item.freq}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-500">${validity}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(item.name)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(freqLabels[item.freq] || item.freq)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml(validity)}</td>
           <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${item.type === "income" ? "text-emerald-600" : "text-red-600"}">
             ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
           </td>
           <td class="py-2.5 px-3 text-right space-x-2">
-            <button data-rec-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
-            <button data-rec-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+            <button data-rec-edit="${escapeHtml(item.id)}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-rec-del="${escapeHtml(item.id)}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1261,7 +1274,7 @@
               : "bg-slate-100 border-slate-200 hover:bg-slate-200"
           );
           badge.innerHTML = `
-            <span class="font-semibold ${isSelected ? "text-white" : "text-slate-800"}">${formatYmLabel(ym)}:</span>
+            <span class="font-semibold ${isSelected ? "text-white" : "text-slate-800"}">${escapeHtml(formatYmLabel(ym))}:</span>
             <span class="tabular-nums ${isSelected ? "text-emerald-300" : (info.net >= 0 ? "text-emerald-700" : "text-red-700")}">Extra netto ${info.net >= 0 ? "+" : ""}${fmtEuro(info.net)}</span>
           `;
           badge.addEventListener("click", () => {
@@ -1290,7 +1303,7 @@
         const msg = selectedExtraMonth === "all"
           ? "Nessuna voce extra inserita."
           : `Nessuna voce extra registrata per ${formatYmLabel(selectedExtraMonth)}.`;
-        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">${msg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">${escapeHtml(msg)}</td></tr>`;
         return;
       }
 
@@ -1300,15 +1313,15 @@
         tr.className = "hover:bg-slate-50";
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${formatDateIt(item.date)}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatYmLabel(ym)}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${escapeHtml(formatDateIt(item.date))}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(formatYmLabel(ym))}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-900">${escapeHtml(item.name)}</td>
           <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${item.type === "income" ? "text-emerald-600" : "text-red-600"}">
             ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
           </td>
           <td class="py-2.5 px-3 text-right space-x-2">
-            <button data-extra-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
-            <button data-extra-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+            <button data-extra-edit="${escapeHtml(item.id)}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-extra-del="${escapeHtml(item.id)}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1367,7 +1380,7 @@
           : '';
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 whitespace-nowrap">${r.label}${todayBadge}${extraBadge}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${escapeHtml(r.label)}${todayBadge}${extraBadge}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.fixedIn > 0 ? "+" + fmtEuro(r.fixedIn) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.fixedOut > 0 ? "-" + fmtEuro(r.fixedOut) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.extraIn > 0 ? "+" + fmtEuro(r.extraIn) : "-"}</td>
@@ -1379,7 +1392,7 @@
             ${fmtEuro(r.balance)}
           </td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button type="button" data-toggle-detail="${r.ym}" class="text-xs px-2.5 py-1 rounded border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium cursor-pointer">
+            <button type="button" data-toggle-detail="${escapeHtml(r.ym)}" class="text-xs px-2.5 py-1 rounded border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium cursor-pointer">
               ${isExpanded ? "Nascondi" : "Dettaglio"}
             </button>
           </td>
@@ -1390,12 +1403,12 @@
           const detailTr = document.createElement("tr");
           detailTr.className = "bg-slate-50/70";
           const listHtml = r.detailsList.length
-            ? `<ul class="list-disc list-inside text-xs text-slate-700 space-y-0.5">${r.detailsList.map(d => `<li>${d}</li>`).join("")}</ul>`
+            ? `<ul class="list-disc list-inside text-xs text-slate-700 space-y-0.5">${r.detailsList.map(d => `<li>${escapeHtml(d)}</li>`).join("")}</ul>`
             : `<span class="text-xs text-slate-500">Nessun movimento registrato per questo mese.</span>`;
 
           detailTr.innerHTML = `
             <td colspan="8" class="py-2.5 px-4">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Dettaglio Voci — ${r.label}</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Dettaglio Voci — ${escapeHtml(r.label)}</div>
               ${listHtml}
             </td>
           `;
@@ -1582,3 +1595,4 @@
   </script>
 </body>
 </html>
+
