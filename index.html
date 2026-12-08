@@ -397,8 +397,7 @@
       appId: "1:150085693859:web:71514fc4f4788124112a16"
     };
 
-    // >>> INSERISCI QUI LA TUA EMAIL GOOGLE AUTORIZZATA <<<
-    const ALLOWED_EMAIL = "SCRIVI_QUI_LA_TUA_EMAIL@gmail.com";
+    const ALLOWED_EMAIL = "aurelio.cusani@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -647,7 +646,6 @@
         let details = [];
         let hasExtra = false;
 
-        // 1. Parte dalle entrate/spese fisse, periodiche o programmate di quel periodo
         state.recurringItems.forEach(item => {
           if (recurringAppliesToMonth(item, idx)) {
             const val = Number(item.amount);
@@ -661,7 +659,6 @@
           }
         });
 
-        // 2. Aggiunge le entrate/uscite extra di quel determinato mese
         if (extraByMonth[ym]) {
           hasExtra = true;
           extraByMonth[ym].items.forEach(ex => {
@@ -1006,7 +1003,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Export 1: Fisse, Periodiche o Programmate
     document.getElementById("btn-export-rec-csv").addEventListener("click", () => {
       const header = "Stato;Descrizione;Tipo;Importo;Frequenza;Mese Inizio;Mese Fine\n";
       const body = state.recurringItems.map(i =>
@@ -1024,7 +1020,6 @@
       downloadFile(`voci_fisse_periodiche_programmate_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
     });
 
-    // Export 2: Entrate e Uscite Extra
     document.getElementById("btn-export-extra-csv").addEventListener("click", () => {
       const header = "Data;Descrizione;Tipo;Importo\n";
       const body = state.extraItems.map(item =>
@@ -1047,7 +1042,6 @@
       downloadFile(`entrate_uscite_extra_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
     });
 
-    // Export 3: Proiezione
     document.getElementById("btn-export-proj-csv").addEventListener("click", () => {
       const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Con Extra;Dettaglio\n";
       const body = lastProjection.map(r =>
