@@ -127,6 +127,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- INPUT FILE NASCOSTI PER IMPORT -->
+  <input type="file" id="import-rec-file" accept=".csv,.txt" class="hidden" />
+  <input type="file" id="import-extra-file" accept=".csv,.txt" class="hidden" />
+
   <!-- SCHERMATA DI LOGIN -->
   <div id="login-screen" class="flex-1 flex items-center justify-center p-4 relative">
     <button id="btn-theme-login" type="button" class="section-card absolute top-4 right-4 text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1.5 cursor-pointer">
@@ -149,7 +153,7 @@
   <div id="app-screen" class="hidden flex-1 flex flex-col">
     <!-- HEADER -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-8 h-8 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold text-sm">€</div>
           <div>
@@ -174,7 +178,7 @@
       </div>
     </header>
 
-    <main class="max-w-6xl mx-auto w-full px-4 py-6 space-y-6">
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-6">
 
       <!-- RIEPILOGO E PARAMETRI BASE -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 !bg-transparent !border-0 !shadow-none">
@@ -221,8 +225,9 @@
             <p class="text-xs text-slate-500">Stipendio, assegno nucleo familiare, rata auto, mutuo e ricorrenze periodiche o programmate. Puoi sospenderle o impostare una data di fine.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-rec-csv" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci CSV</button>
-            <button id="btn-export-rec-txt" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci TXT</button>
+            <button id="btn-import-rec" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Importa Voci (CSV/TXT)</button>
+            <button id="btn-export-rec-csv" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci CSV</button>
+            <button id="btn-export-rec-txt" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci TXT</button>
           </div>
         </div>
 
@@ -292,8 +297,9 @@
             <p class="text-xs text-slate-500">Entrate o uscite extra legate a una data specifica. Nella Proiezione si sommano/sottraggono alle voci fisse, periodiche o programmate del mese corrispondente.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-extra-csv" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra CSV</button>
-            <button id="btn-export-extra-txt" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra TXT</button>
+            <button id="btn-import-extra" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Importa Extra (CSV/TXT)</button>
+            <button id="btn-export-extra-csv" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra CSV</button>
+            <button id="btn-export-extra-txt" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra TXT</button>
           </div>
         </div>
 
@@ -310,8 +316,8 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
             <select id="extra-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+              <option value="expense" selected>Uscita (-)</option>
               <option value="income">Entrata (+)</option>
-              <option value="expense">Uscita (-)</option>
             </select>
           </div>
           <div>
@@ -348,11 +354,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">3. Proiezione Saldo Mese per Mese</h2>
-            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. Ogni mese parte dalle voci Fisse, Periodiche o Programmate del periodo e aggiunge le Entrate e Uscite Extra di quel mese.</p>
+            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. Distingue Entrate/Uscite Fisse dalle Entrate/Uscite Extra del mese e mostra il dettaglio solo su richiesta.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-proj-csv" class="text-xs px-3 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 border border-slate-700 font-medium cursor-pointer">Esporta Stima CSV</button>
-            <button id="btn-export-proj-txt" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Stima TXT</button>
+            <button id="btn-export-proj-csv" type="button" class="text-xs px-3 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 border border-slate-700 font-medium cursor-pointer">Esporta Stima CSV</button>
+            <button id="btn-export-proj-txt" type="button" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Stima TXT</button>
           </div>
         </div>
 
@@ -361,11 +367,13 @@
             <thead>
               <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase bg-slate-50">
                 <th class="py-2.5 px-3">Mese</th>
-                <th class="py-2.5 px-3 text-right">Entrate</th>
-                <th class="py-2.5 px-3 text-right">Uscite</th>
+                <th class="py-2.5 px-3 text-right">Entrate Fisse</th>
+                <th class="py-2.5 px-3 text-right">Uscite Fisse</th>
+                <th class="py-2.5 px-3 text-right">Entrate Extra</th>
+                <th class="py-2.5 px-3 text-right">Uscite Extra</th>
                 <th class="py-2.5 px-3 text-right">Delta Mese</th>
                 <th class="py-2.5 px-3 text-right">Saldo Progressivo</th>
-                <th class="py-2.5 px-3">Dettaglio Voci del Mese</th>
+                <th class="py-2.5 px-3 text-center">Dettaglio</th>
               </tr>
             </thead>
             <tbody id="projection-table-body" class="divide-y divide-slate-100"></tbody>
@@ -373,7 +381,7 @@
         </div>
 
         <div id="toggle-future-container" class="mt-4 text-center hidden">
-          <button id="btn-toggle-future" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg border border-slate-300 transition cursor-pointer">
+          <button id="btn-toggle-future" type="button" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg border border-slate-300 transition cursor-pointer">
             Mostra mesi successivi
           </button>
         </div>
@@ -424,6 +432,7 @@
     };
 
     let showAllMonths = false;
+    let expandedMonths = new Set();
     let lastProjection = [];
     let unsubscribeDoc = null;
     let isLoggedIn = false;
@@ -570,6 +579,184 @@
       annual: "Annuale"
     };
 
+    function parseAmount(raw) {
+      if (typeof raw === "number") return Math.abs(raw);
+      const cleaned = String(raw || "")
+        .replace(/[^\d.,-]/g, "")
+        .replace(/\.(?=\d{3}(?:,|$))/g, "")
+        .replace(",", ".");
+      const val = parseFloat(cleaned);
+      return Number.isFinite(val) ? Math.abs(val) : 0;
+    }
+
+    function parseFreqFromLabel(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (s.includes("2") || s.includes("bimonth")) return "bimonthly";
+      if (s.includes("3") || s.includes("quarter")) return "quarterly";
+      if (s.includes("6") || s.includes("semiann")) return "semiannual";
+      if (s.includes("12") || s.includes("annual")) return "annual";
+      return "monthly";
+    }
+
+    function normalizeYm(raw) {
+      const s = String(raw || "").trim();
+      if (/^\d{4}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{2})\/(\d{4})$/);
+      if (m) return `${m[2]}-${m[1]}`;
+      return currentYM;
+    }
+
+    function normalizeDateYmd(raw) {
+      const s = String(raw || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const dmy = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+      return currentDate;
+    }
+
+    function splitCsvLine(line) {
+      const delim = line.includes(";") ? ";" : ",";
+      const parts = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === delim && !inQuotes) {
+          parts.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      parts.push(cur.trim());
+      return parts;
+    }
+
+    function parseRecurringImport(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const imported = [];
+
+      for (const line of lines) {
+        if (/^stato[;,]/i.test(line) || /^elenco voci/i.test(line) || /^=+$/.test(line)) continue;
+
+        if (line.includes(";") || line.includes(",")) {
+          const cols = splitCsvLine(line);
+          if (cols.length >= 4) {
+            const active = !/sospes/i.test(cols[0]);
+            const name = cols[1] || "Voce importata";
+            const type = /entrata|\+/i.test(cols[2]) ? "income" : "expense";
+            const amount = parseAmount(cols[3]);
+            const freq = parseFreqFromLabel(cols[4]);
+            const start = normalizeYm(cols[5]);
+            const endRaw = (cols[6] || "").trim();
+            const end = (!endRaw || /indeterminato/i.test(endRaw)) ? "" : normalizeYm(endRaw);
+            if (amount > 0) {
+              imported.push({ id: "rec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), name, type, amount, freq, start, end, active });
+            }
+            continue;
+          }
+        }
+
+        // Formato TXT esportato: [ATTIVA ] Stipendio | +€ 2.000,00 | Fissa Mensile | Dal 2026-12
+        const txtMatch = line.match(/^\[(ATTIVA|SOSPESA)\s*\]\s*([^|]+)\|\s*([+-])[^0-9]*([0-9.,]+)\s*\|\s*([^|]+)\|\s*Dal\s*([0-9]{4}-[0-9]{2})(?:\s*al\s*([0-9]{4}-[0-9]{2}))?/i);
+        if (txtMatch) {
+          const amount = parseAmount(txtMatch[4]);
+          if (amount > 0) {
+            imported.push({
+              id: "rec-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              name: txtMatch[2].trim(),
+              type: txtMatch[3] === "+" ? "income" : "expense",
+              amount,
+              freq: parseFreqFromLabel(txtMatch[5]),
+              start: txtMatch[6],
+              end: txtMatch[7] || "",
+              active: txtMatch[1].toUpperCase() === "ATTIVA"
+            });
+          }
+        }
+      }
+      return imported;
+    }
+
+    function parseExtraImport(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const imported = [];
+
+      for (const line of lines) {
+        if (/^data[;,]/i.test(line) || /^entrate e uscite extra/i.test(line) || /^riepilogo mensile/i.test(line) || /^=+$/.test(line) || /^-+$/.test(line)) continue;
+
+        if (line.includes(";") || line.includes(",")) {
+          const cols = splitCsvLine(line);
+          if (cols.length >= 4) {
+            const date = normalizeDateYmd(cols[0]);
+            const name = cols[1] || "Extra importato";
+            const type = /entrata|\+/i.test(cols[2]) ? "income" : "expense";
+            const amount = parseAmount(cols[3]);
+            if (amount > 0) {
+              imported.push({ id: "extra-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), date, name, type, amount });
+            }
+            continue;
+          }
+        }
+
+        // Formato TXT esportato: 08/12/2026 | Bollo | -€ 150,00
+        const txtMatch = line.match(/^(\d{2}\/\d{2}\/\d{4})\s*\|\s*([^|]+)\|\s*([+-])[^0-9]*([0-9.,]+)/);
+        if (txtMatch) {
+          const amount = parseAmount(txtMatch[4]);
+          if (amount > 0) {
+            imported.push({
+              id: "extra-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              date: normalizeDateYmd(txtMatch[1]),
+              name: txtMatch[2].trim(),
+              type: txtMatch[3] === "+" ? "income" : "expense",
+              amount
+            });
+          }
+        }
+      }
+      return imported;
+    }
+
+    document.getElementById("btn-import-rec").addEventListener("click", () => {
+      document.getElementById("import-rec-file").click();
+    });
+
+    document.getElementById("import-rec-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const items = parseRecurringImport(text);
+      e.target.value = "";
+      if (!items.length) {
+        alert("Nessuna voce valida trovata nel file selezionato.");
+        return;
+      }
+      state.recurringItems.push(...items);
+      await saveStateToDb();
+      alert(`Importate ${items.length} voci in Entrate e Uscite Fisse, Periodiche o Programmate.`);
+    });
+
+    document.getElementById("btn-import-extra").addEventListener("click", () => {
+      document.getElementById("import-extra-file").click();
+    });
+
+    document.getElementById("import-extra-file").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const items = parseExtraImport(text);
+      e.target.value = "";
+      if (!items.length) {
+        alert("Nessuna voce extra valida trovata nel file selezionato.");
+        return;
+      }
+      state.extraItems.push(...items);
+      await saveStateToDb();
+      alert(`Importate ${items.length} voci in Entrate e Uscite Extra.`);
+    });
+
     function ymToIndex(ym) {
       const [y, m] = ym.split("-").map(Number);
       return y * 12 + (m - 1);
@@ -644,40 +831,46 @@
 
       for (let idx = startIdx; idx <= endIdx; idx++) {
         const ym = indexToYm(idx);
-        let monthIn = 0;
-        let monthOut = 0;
-        let details = [];
+        let fixedIn = 0;
+        let fixedOut = 0;
+        let extraIn = 0;
+        let extraOut = 0;
+        let detailsList = [];
         let hasExtra = false;
 
+        // 1. Voci fisse, periodiche o programmate del periodo
         state.recurringItems.forEach(item => {
           if (recurringAppliesToMonth(item, idx)) {
             const val = Number(item.amount);
             if (item.type === "income") {
-              monthIn += val;
-              details.push(`+${item.name} (${fmtEuro(val)})`);
+              fixedIn += val;
+              detailsList.push(`Fissa +${item.name} (${fmtEuro(val)})`);
             } else {
-              monthOut += val;
-              details.push(`-${item.name} (${fmtEuro(val)})`);
+              fixedOut += val;
+              detailsList.push(`Fissa -${item.name} (${fmtEuro(val)})`);
             }
           }
         });
 
+        // 2. Voci extra del mese
         if (extraByMonth[ym]) {
           hasExtra = true;
           extraByMonth[ym].items.forEach(ex => {
             const val = Number(ex.amount) || 0;
             const dayLabel = ex.date ? ` [${formatDateIt(ex.date)}]` : "";
             if (ex.type === "income") {
-              monthIn += val;
-              details.push(`+Extra ${ex.name}${dayLabel} (${fmtEuro(val)})`);
+              extraIn += val;
+              detailsList.push(`Extra +${ex.name}${dayLabel} (${fmtEuro(val)})`);
             } else {
-              monthOut += val;
-              details.push(`-Extra ${ex.name}${dayLabel} (${fmtEuro(val)})`);
+              extraOut += val;
+              detailsList.push(`Extra -${ex.name}${dayLabel} (${fmtEuro(val)})`);
             }
           });
         }
 
-        const delta = monthIn - monthOut;
+        const totalIn = fixedIn + extraIn;
+        const totalOut = fixedOut + extraOut;
+        const delta = totalIn - totalOut;
         runningBalance += delta;
 
         if (idx === nowIdx) {
@@ -687,12 +880,17 @@
         rows.push({
           ym,
           label: formatYmLabel(ym),
-          income: monthIn,
-          expense: monthOut,
+          fixedIn,
+          fixedOut,
+          extraIn,
+          extraOut,
+          income: totalIn,
+          expense: totalOut,
           delta,
           balance: runningBalance,
           hasExtra,
-          details: details.join(", ") || "Nessun movimento",
+          detailsList,
+          detailsText: detailsList.join(" • ") || "Nessun movimento",
           isCurrent: idx === nowIdx
         });
       }
@@ -875,6 +1073,7 @@
       const visibleRows = showAllMonths ? rows : rows.slice(0, 12);
 
       visibleRows.forEach(r => {
+        const isExpanded = expandedMonths.has(r.ym);
         const tr = document.createElement("tr");
         tr.className = r.hasExtra
           ? "bg-blue-50/70 font-medium"
@@ -889,17 +1088,51 @@
 
         tr.innerHTML = `
           <td class="py-2.5 px-3 whitespace-nowrap">${r.label}${todayBadge}${extraBadge}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.income > 0 ? "+" + fmtEuro(r.income) : "-"}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.expense > 0 ? "-" + fmtEuro(r.expense) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.fixedIn > 0 ? "+" + fmtEuro(r.fixedIn) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.fixedOut > 0 ? "-" + fmtEuro(r.fixedOut) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.extraIn > 0 ? "+" + fmtEuro(r.extraIn) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.extraOut > 0 ? "-" + fmtEuro(r.extraOut) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums ${r.delta >= 0 ? "text-slate-700" : "text-red-600"}">
             ${r.delta >= 0 ? "+" : ""}${fmtEuro(r.delta)}
           </td>
           <td class="py-2.5 px-3 text-right font-bold tabular-nums ${r.balance < 0 ? "text-red-600 bg-red-50" : "text-slate-900"}">
             ${fmtEuro(r.balance)}
           </td>
-          <td class="py-2.5 px-3 text-xs text-slate-500 max-w-md truncate" title="${r.details}">${r.details}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <button type="button" data-toggle-detail="${r.ym}" class="text-xs px-2.5 py-1 rounded border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium cursor-pointer">
+              ${isExpanded ? "Nascondi" : "Dettaglio"}
+            </button>
+          </td>
         `;
         tbody.appendChild(tr);
+
+        if (isExpanded) {
+          const detailTr = document.createElement("tr");
+          detailTr.className = "bg-slate-50/70";
+          const listHtml = r.detailsList.length
+            ? `<ul class="list-disc list-inside text-xs text-slate-700 space-y-0.5">${r.detailsList.map(d => `<li>${d}</li>`).join("")}</ul>`
+            : `<span class="text-xs text-slate-500">Nessun movimento registrato per questo mese.</span>`;
+
+          detailTr.innerHTML = `
+            <td colspan="8" class="py-2.5 px-4">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Dettaglio Voci — ${r.label}</div>
+              ${listHtml}
+            </td>
+          `;
+          tbody.appendChild(detailTr);
+        }
+      });
+
+      tbody.querySelectorAll("[data-toggle-detail]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const ym = btn.dataset.toggleDetail;
+          if (expandedMonths.has(ym)) {
+            expandedMonths.delete(ym);
+          } else {
+            expandedMonths.add(ym);
+          }
+          renderProjectionTable(lastProjection);
+        });
       });
 
       const toggleContainer = document.getElementById("toggle-future-container");
@@ -980,6 +1213,7 @@
       document.getElementById("extra-form").reset();
       document.getElementById("extra-id").value = "";
       document.getElementById("extra-date").value = currentDate;
+      document.getElementById("extra-type").value = "expense";
       document.getElementById("btn-cancel-extra").classList.add("hidden");
       await saveStateToDb();
     });
@@ -988,6 +1222,7 @@
       document.getElementById("extra-form").reset();
       document.getElementById("extra-id").value = "";
       document.getElementById("extra-date").value = currentDate;
+      document.getElementById("extra-type").value = "expense";
       document.getElementById("btn-cancel-extra").classList.add("hidden");
     });
 
@@ -1046,19 +1281,19 @@
     });
 
     document.getElementById("btn-export-proj-csv").addEventListener("click", () => {
-      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Con Extra;Dettaglio\n";
+      const header = "Mese;Entrate Fisse;Uscite Fisse;Entrate Extra;Uscite Extra;Delta;Saldo Progressivo;Con Extra;Dettaglio\n";
       const body = lastProjection.map(r =>
-        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};${r.hasExtra ? "SI" : "NO"};"${r.details}"`
+        `${r.ym};${r.fixedIn.toFixed(2).replace(".", ",")};${r.fixedOut.toFixed(2).replace(".", ",")};${r.extraIn.toFixed(2).replace(".", ",")};${r.extraOut.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};${r.hasExtra ? "SI" : "NO"};"${r.detailsText}"`
       ).join("\n");
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.csv`, header + body, "text/csv;charset=utf-8;");
     });
 
     document.getElementById("btn-export-proj-txt").addEventListener("click", () => {
       let txt = `PROIEZIONE CONTO CORRENTE SECONDARIO\nSaldo iniziale: ${fmtEuro(state.initialBalance)} (Partenza: ${state.startMonth} - Fine: ${state.endYear})\n`;
-      txt += "=".repeat(85) + "\n";
+      txt += "=".repeat(95) + "\n";
       lastProjection.forEach(r => {
         const tag = r.hasExtra ? "[+EXTRA] " : "";
-        txt += `${r.label.padEnd(10)} | Entrate: ${fmtEuro(r.income).padStart(10)} | Uscite: ${fmtEuro(r.expense).padStart(10)} | Saldo: ${fmtEuro(r.balance).padStart(11)} | ${tag}${r.details}\n`;
+        txt += `${r.label.padEnd(10)} | Fisse +${fmtEuro(r.fixedIn)} / -${fmtEuro(r.fixedOut)} | Extra +${fmtEuro(r.extraIn)} / -${fmtEuro(r.extraOut)} | Delta: ${fmtEuro(r.delta)} | Saldo: ${fmtEuro(r.balance)} | ${tag}${r.detailsText}\n`;
       });
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.txt`, txt, "text/plain;charset=utf-8;");
     });
