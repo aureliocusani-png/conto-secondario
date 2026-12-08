@@ -284,48 +284,48 @@
         </div>
       </section>
 
-      <!-- SEZIONE 2: REGISTRAZIONE E VISUALIZZAZIONE ENTRATE/USCITE EFFETTIVE -->
+      <!-- SEZIONE 2: ENTRATE E USCITE EXTRA -->
       <section class="bg-white border-2 border-slate-200 rounded-xl p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">2. Registrazione e Visualizzazione Entrate e Uscite Effettive</h2>
-            <p class="text-xs text-slate-500">Registra i movimenti reali avvenuti sul conto. Il <strong>saldo mensile</strong> calcolato qui viene applicato come saldo di fine mese nella Proiezione per allineare i mesi successivi alla realtà.</p>
+            <h2 class="text-base font-bold text-slate-900">2. Entrate e Uscite Extra</h2>
+            <p class="text-xs text-slate-500">Entrate o uscite extra legate a una data specifica. Nella Proiezione si sommano/sottraggono alle voci fisse, periodiche o programmate del mese corrispondente.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-act-csv" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Effettive CSV</button>
-            <button id="btn-export-act-txt" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Effettive TXT</button>
+            <button id="btn-export-extra-csv" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra CSV</button>
+            <button id="btn-export-extra-txt" class="section-card text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Extra TXT</button>
           </div>
         </div>
 
-        <form id="act-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
-          <input type="hidden" id="act-id" />
+        <form id="extra-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <input type="hidden" id="extra-id" />
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Data Movimento</label>
-            <input type="date" id="act-date" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Data</label>
+            <input type="date" id="extra-date" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
           </div>
           <div class="lg:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Descrizione</label>
-            <input type="text" id="act-name" required placeholder="Es. Accredito stipendio, Addebito mutuo, Spesa extra..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            <input type="text" id="extra-name" required placeholder="Es. Rimborso, Bollo, Spesa extra..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
-            <select id="act-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+            <select id="extra-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
               <option value="income">Entrata (+)</option>
               <option value="expense">Uscita (-)</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Importo (€)</label>
-            <input type="number" step="0.01" min="0.01" id="act-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+            <input type="number" step="0.01" min="0.01" id="extra-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
           </div>
           <div class="flex items-end gap-2">
-            <button type="button" id="btn-cancel-act" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla</button>
-            <button type="submit" class="w-full px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg border border-slate-700 transition cursor-pointer">Registra Movimento</button>
+            <button type="button" id="btn-cancel-extra" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla</button>
+            <button type="submit" class="w-full px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg border border-slate-700 transition cursor-pointer">Salva Extra</button>
           </div>
         </form>
 
-        <!-- Riepilogo Saldi Mensili Effettivi -->
-        <div id="actual-monthly-summary" class="mb-4 flex flex-wrap gap-2"></div>
+        <!-- Riepilogo Mensile Extra -->
+        <div id="extra-monthly-summary" class="mb-4 flex flex-wrap gap-2"></div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -338,7 +338,7 @@
                 <th class="py-2.5 px-3 text-right">Azioni</th>
               </tr>
             </thead>
-            <tbody id="act-table-body" class="divide-y divide-slate-100"></tbody>
+            <tbody id="extra-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -348,7 +348,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-900">3. Proiezione Saldo Mese per Mese</h2>
-            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. I mesi con movimenti effettivi registrati usano il relativo saldo mensile come base per i mesi seguenti.</p>
+            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. Ogni mese parte dalle voci Fisse, Periodiche o Programmate del periodo e aggiunge le Entrate e Uscite Extra di quel mese.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-proj-csv" class="text-xs px-3 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 border border-slate-700 font-medium cursor-pointer">Esporta Stima CSV</button>
@@ -365,7 +365,7 @@
                 <th class="py-2.5 px-3 text-right">Uscite</th>
                 <th class="py-2.5 px-3 text-right">Delta Mese</th>
                 <th class="py-2.5 px-3 text-right">Saldo Progressivo</th>
-                <th class="py-2.5 px-3">Dettaglio / Allineamento</th>
+                <th class="py-2.5 px-3">Dettaglio Voci del Mese</th>
               </tr>
             </thead>
             <tbody id="projection-table-body" class="divide-y divide-slate-100"></tbody>
@@ -397,8 +397,8 @@
       appId: "1:150085693859:web:71514fc4f4788124112a16"
     };
 
-    // >>> SOSTITUISCI QUI CON LA TUA EMAIL GOOGLE <<<
-    const ALLOWED_EMAIL = "aurelio.cusani@gmail.com";
+    // >>> INSERISCI QUI LA TUA EMAIL GOOGLE AUTORIZZATA <<<
+    const ALLOWED_EMAIL = "SCRIVI_QUI_LA_TUA_EMAIL@gmail.com";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -421,7 +421,7 @@
         { id: "rec-3", name: "Rata Auto", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
         { id: "rec-4", name: "Mutuo", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true }
       ],
-      actualTransactions: []
+      extraItems: []
     };
 
     let showAllMonths = false;
@@ -519,8 +519,11 @@
       if (Array.isArray(raw.items) && !raw.recurringItems) {
         merged.recurringItems = raw.items.filter(i => i.freq !== "once");
       }
+      if (!Array.isArray(merged.extraItems) && Array.isArray(raw.actualTransactions)) {
+        merged.extraItems = raw.actualTransactions;
+      }
       merged.recurringItems = Array.isArray(merged.recurringItems) ? merged.recurringItems : [];
-      merged.actualTransactions = Array.isArray(merged.actualTransactions) ? merged.actualTransactions : [];
+      merged.extraItems = Array.isArray(merged.extraItems) ? merged.extraItems : [];
       return merged;
     }
 
@@ -606,39 +609,23 @@
       }
     }
 
-    function computeActualMonthlyBalances() {
+    function groupExtraByMonth() {
       const byMonth = {};
-      state.actualTransactions.forEach(tx => {
-        const ym = (tx.date || "").slice(0, 7);
+      state.extraItems.forEach(item => {
+        const ym = (item.date || "").slice(0, 7);
         if (!ym) return;
-        if (!byMonth[ym]) byMonth[ym] = { income: 0, expense: 0, net: 0, count: 0 };
-        const amt = Number(tx.amount) || 0;
-        if (tx.type === "income") {
+        if (!byMonth[ym]) byMonth[ym] = { income: 0, expense: 0, net: 0, items: [] };
+        const amt = Number(item.amount) || 0;
+        if (item.type === "income") {
           byMonth[ym].income += amt;
           byMonth[ym].net += amt;
         } else {
           byMonth[ym].expense += amt;
           byMonth[ym].net -= amt;
         }
-        byMonth[ym].count += 1;
+        byMonth[ym].items.push(item);
       });
-
-      const sortedYms = Object.keys(byMonth).sort();
-      let running = Number(state.initialBalance) || 0;
-      const monthlyBalances = {};
-
-      sortedYms.forEach(ym => {
-        running += byMonth[ym].net;
-        monthlyBalances[ym] = {
-          balance: running,
-          income: byMonth[ym].income,
-          expense: byMonth[ym].expense,
-          net: byMonth[ym].net,
-          count: byMonth[ym].count
-        };
-      });
-
-      return { byMonth, monthlyBalances };
+      return byMonth;
     }
 
     function calculateProjection() {
@@ -647,15 +634,9 @@
       const endIdx = ymToIndex(`${endYear}-12`);
       const nowIdx = ymToIndex(currentYM);
 
-      const { monthlyBalances: actualBalances } = computeActualMonthlyBalances();
+      const extraByMonth = groupExtraByMonth();
 
       let runningBalance = Number(state.initialBalance) || 0;
-      Object.keys(actualBalances).sort().forEach(ym => {
-        if (ymToIndex(ym) < startIdx) {
-          runningBalance = actualBalances[ym].balance;
-        }
-      });
-
       let currentMonthBalance = runningBalance;
       const rows = [];
 
@@ -664,7 +645,9 @@
         let monthIn = 0;
         let monthOut = 0;
         let details = [];
+        let hasExtra = false;
 
+        // 1. Parte dalle entrate/spese fisse, periodiche o programmate di quel periodo
         state.recurringItems.forEach(item => {
           if (recurringAppliesToMonth(item, idx)) {
             const val = Number(item.amount);
@@ -678,15 +661,24 @@
           }
         });
 
-        const delta = monthIn - monthOut;
-        const hasActualBalance = Object.prototype.hasOwnProperty.call(actualBalances, ym);
-
-        if (hasActualBalance) {
-          runningBalance = actualBalances[ym].balance;
-          details.unshift(`Saldo effettivo registrato (${fmtEuro(runningBalance)})`);
-        } else {
-          runningBalance += delta;
+        // 2. Aggiunge le entrate/uscite extra di quel determinato mese
+        if (extraByMonth[ym]) {
+          hasExtra = true;
+          extraByMonth[ym].items.forEach(ex => {
+            const val = Number(ex.amount) || 0;
+            const dayLabel = ex.date ? ` [${formatDateIt(ex.date)}]` : "";
+            if (ex.type === "income") {
+              monthIn += val;
+              details.push(`+Extra ${ex.name}${dayLabel} (${fmtEuro(val)})`);
+            } else {
+              monthOut += val;
+              details.push(`-Extra ${ex.name}${dayLabel} (${fmtEuro(val)})`);
+            }
+          });
         }
+
+        const delta = monthIn - monthOut;
+        runningBalance += delta;
 
         if (idx === nowIdx) {
           currentMonthBalance = runningBalance;
@@ -699,13 +691,13 @@
           expense: monthOut,
           delta,
           balance: runningBalance,
-          hasActualBalance,
-          details: details.join(", ") || "Nessun movimento pianificato",
+          hasExtra,
+          details: details.join(", ") || "Nessun movimento",
           isCurrent: idx === nowIdx
         });
       }
 
-      if (nowIdx < startIdx) currentMonthBalance = runningBalance;
+      if (nowIdx < startIdx) currentMonthBalance = Number(state.initialBalance) || 0;
       if (nowIdx > endIdx && rows.length > 0) currentMonthBalance = rows[rows.length - 1].balance;
 
       lastProjection = rows;
@@ -720,12 +712,12 @@
       if (!document.getElementById("rec-start").value) {
         document.getElementById("rec-start").value = state.startMonth;
       }
-      if (!document.getElementById("act-date").value) {
-        document.getElementById("act-date").value = currentDate;
+      if (!document.getElementById("extra-date").value) {
+        document.getElementById("extra-date").value = currentDate;
       }
 
       renderRecurringTable();
-      renderActualSection();
+      renderExtraSection();
 
       const { rows, currentMonthBalance, finalBalance } = calculateProjection();
 
@@ -806,73 +798,71 @@
       });
     }
 
-    function renderActualSection() {
-      const { monthlyBalances } = computeActualMonthlyBalances();
-      const summaryBox = document.getElementById("actual-monthly-summary");
+    function renderExtraSection() {
+      const extraByMonth = groupExtraByMonth();
+      const summaryBox = document.getElementById("extra-monthly-summary");
       summaryBox.innerHTML = "";
 
-      const yms = Object.keys(monthlyBalances).sort();
+      const yms = Object.keys(extraByMonth).sort();
       if (yms.length) {
         yms.forEach(ym => {
-          const info = monthlyBalances[ym];
+          const info = extraByMonth[ym];
           const badge = document.createElement("div");
           badge.className = "px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs flex items-center gap-2";
           badge.innerHTML = `
             <span class="font-semibold text-slate-800">${formatYmLabel(ym)}:</span>
-            <span class="tabular-nums ${info.net >= 0 ? "text-emerald-700" : "text-red-700"}">Netto ${info.net >= 0 ? "+" : ""}${fmtEuro(info.net)}</span>
-            <span class="text-slate-400">•</span>
-            <span class="font-bold tabular-nums text-slate-900">Saldo mese: ${fmtEuro(info.balance)}</span>
+            <span class="tabular-nums ${info.net >= 0 ? "text-emerald-700" : "text-red-700"}">Extra netto ${info.net >= 0 ? "+" : ""}${fmtEuro(info.net)}</span>
           `;
           summaryBox.appendChild(badge);
         });
       }
 
-      const tbody = document.getElementById("act-table-body");
+      const tbody = document.getElementById("extra-table-body");
       tbody.innerHTML = "";
 
-      const sortedTx = [...state.actualTransactions].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      if (!sortedTx.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">Nessun movimento effettivo registrato.</td></tr>`;
+      const sortedExtra = [...state.extraItems].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      if (!sortedExtra.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">Nessuna voce extra inserita.</td></tr>`;
         return;
       }
 
-      sortedTx.forEach(tx => {
-        const ym = (tx.date || "").slice(0, 7);
+      sortedExtra.forEach(item => {
+        const ym = (item.date || "").slice(0, 7);
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50";
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${formatDateIt(tx.date)}</td>
+          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${formatDateIt(item.date)}</td>
           <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatYmLabel(ym)}</td>
-          <td class="py-2.5 px-3 font-medium text-slate-900">${tx.name}</td>
-          <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${tx.type === "income" ? "text-emerald-600" : "text-red-600"}">
-            ${tx.type === "income" ? "+" : "-"} ${fmtEuro(tx.amount)}
+          <td class="py-2.5 px-3 font-medium text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${item.type === "income" ? "text-emerald-600" : "text-red-600"}">
+            ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
           </td>
           <td class="py-2.5 px-3 text-right space-x-2">
-            <button data-act-edit="${tx.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
-            <button data-act-del="${tx.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+            <button data-extra-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-extra-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      tbody.querySelectorAll("[data-act-edit]").forEach(btn => {
+      tbody.querySelectorAll("[data-extra-edit]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const tx = state.actualTransactions.find(i => i.id === btn.dataset.actEdit);
-          if (!tx) return;
-          document.getElementById("act-id").value = tx.id;
-          document.getElementById("act-date").value = tx.date || currentDate;
-          document.getElementById("act-name").value = tx.name;
-          document.getElementById("act-type").value = tx.type;
-          document.getElementById("act-amount").value = tx.amount;
-          document.getElementById("btn-cancel-act").classList.remove("hidden");
+          const item = state.extraItems.find(i => i.id === btn.dataset.extraEdit);
+          if (!item) return;
+          document.getElementById("extra-id").value = item.id;
+          document.getElementById("extra-date").value = item.date || currentDate;
+          document.getElementById("extra-name").value = item.name;
+          document.getElementById("extra-type").value = item.type;
+          document.getElementById("extra-amount").value = item.amount;
+          document.getElementById("btn-cancel-extra").classList.remove("hidden");
         });
       });
 
-      tbody.querySelectorAll("[data-act-del]").forEach(btn => {
+      tbody.querySelectorAll("[data-extra-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          if (!confirm("Eliminare questo movimento effettivo?")) return;
-          state.actualTransactions = state.actualTransactions.filter(i => i.id !== btn.dataset.actDel);
+          if (!confirm("Eliminare questa voce extra?")) return;
+          state.extraItems = state.extraItems.filter(i => i.id !== btn.dataset.extraDel);
           await saveStateToDb();
         });
       });
@@ -886,19 +876,19 @@
 
       visibleRows.forEach(r => {
         const tr = document.createElement("tr");
-        tr.className = r.hasActualBalance
+        tr.className = r.hasExtra
           ? "bg-blue-50/70 font-medium"
           : (r.isCurrent ? "bg-slate-100/70 font-medium" : "hover:bg-slate-50");
 
-        const actualBadge = r.hasActualBalance
-          ? '<span class="ml-1.5 text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-semibold">Saldo Reale</span>'
+        const extraBadge = r.hasExtra
+          ? '<span class="ml-1.5 text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-semibold">+Extra</span>'
           : '';
         const todayBadge = r.isCurrent
           ? '<span class="ml-1 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded">Oggi</span>'
           : '';
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 whitespace-nowrap">${r.label}${todayBadge}${actualBadge}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${r.label}${todayBadge}${extraBadge}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.income > 0 ? "+" + fmtEuro(r.income) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.expense > 0 ? "-" + fmtEuro(r.expense) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums ${r.delta >= 0 ? "text-slate-700" : "text-red-600"}">
@@ -969,36 +959,36 @@
       document.getElementById("btn-cancel-rec").classList.add("hidden");
     });
 
-    document.getElementById("act-form").addEventListener("submit", async (e) => {
+    document.getElementById("extra-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const id = document.getElementById("act-id").value;
-      const tx = {
-        id: id || "act-" + Date.now(),
-        date: document.getElementById("act-date").value || currentDate,
-        name: document.getElementById("act-name").value.trim(),
-        type: document.getElementById("act-type").value,
-        amount: parseFloat(document.getElementById("act-amount").value) || 0
+      const id = document.getElementById("extra-id").value;
+      const item = {
+        id: id || "extra-" + Date.now(),
+        date: document.getElementById("extra-date").value || currentDate,
+        name: document.getElementById("extra-name").value.trim(),
+        type: document.getElementById("extra-type").value,
+        amount: parseFloat(document.getElementById("extra-amount").value) || 0
       };
 
       if (id) {
-        const idx = state.actualTransactions.findIndex(i => i.id === id);
-        if (idx > -1) state.actualTransactions[idx] = tx;
+        const idx = state.extraItems.findIndex(i => i.id === id);
+        if (idx > -1) state.extraItems[idx] = item;
       } else {
-        state.actualTransactions.push(tx);
+        state.extraItems.push(item);
       }
 
-      document.getElementById("act-form").reset();
-      document.getElementById("act-id").value = "";
-      document.getElementById("act-date").value = currentDate;
-      document.getElementById("btn-cancel-act").classList.add("hidden");
+      document.getElementById("extra-form").reset();
+      document.getElementById("extra-id").value = "";
+      document.getElementById("extra-date").value = currentDate;
+      document.getElementById("btn-cancel-extra").classList.add("hidden");
       await saveStateToDb();
     });
 
-    document.getElementById("btn-cancel-act").addEventListener("click", () => {
-      document.getElementById("act-form").reset();
-      document.getElementById("act-id").value = "";
-      document.getElementById("act-date").value = currentDate;
-      document.getElementById("btn-cancel-act").classList.add("hidden");
+    document.getElementById("btn-cancel-extra").addEventListener("click", () => {
+      document.getElementById("extra-form").reset();
+      document.getElementById("extra-id").value = "";
+      document.getElementById("extra-date").value = currentDate;
+      document.getElementById("btn-cancel-extra").classList.add("hidden");
     });
 
     document.getElementById("btn-toggle-future").addEventListener("click", () => {
@@ -1034,34 +1024,34 @@
       downloadFile(`voci_fisse_periodiche_programmate_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
     });
 
-    // Export 2: Movimenti Effettivi
-    document.getElementById("btn-export-act-csv").addEventListener("click", () => {
+    // Export 2: Entrate e Uscite Extra
+    document.getElementById("btn-export-extra-csv").addEventListener("click", () => {
       const header = "Data;Descrizione;Tipo;Importo\n";
-      const body = state.actualTransactions.map(tx =>
-        `${tx.date};"${tx.name}";${tx.type === "income" ? "Entrata" : "Uscita"};${Number(tx.amount).toFixed(2).replace(".", ",")}`
+      const body = state.extraItems.map(item =>
+        `${item.date};"${item.name}";${item.type === "income" ? "Entrata" : "Uscita"};${Number(item.amount).toFixed(2).replace(".", ",")}`
       ).join("\n");
-      downloadFile(`movimenti_effettivi_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
+      downloadFile(`entrate_uscite_extra_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
     });
 
-    document.getElementById("btn-export-act-txt").addEventListener("click", () => {
-      const { monthlyBalances } = computeActualMonthlyBalances();
-      let txt = `MOVIMENTI EFFETTIVI REGISTRATI\n` + "=".repeat(70) + "\n";
-      state.actualTransactions.forEach(tx => {
-        const segno = tx.type === "income" ? "+" : "-";
-        txt += `${formatDateIt(tx.date)} | ${tx.name} | ${segno}${fmtEuro(tx.amount)}\n`;
+    document.getElementById("btn-export-extra-txt").addEventListener("click", () => {
+      const extraByMonth = groupExtraByMonth();
+      let txt = `ENTRATE E USCITE EXTRA\n` + "=".repeat(70) + "\n";
+      state.extraItems.forEach(item => {
+        const segno = item.type === "income" ? "+" : "-";
+        txt += `${formatDateIt(item.date)} | ${item.name} | ${segno}${fmtEuro(item.amount)}\n`;
       });
-      txt += "\nSALDI MENSILI EFFETTIVI\n" + "-".repeat(40) + "\n";
-      Object.keys(monthlyBalances).sort().forEach(ym => {
-        txt += `${formatYmLabel(ym)}: Saldo fine mese ${fmtEuro(monthlyBalances[ym].balance)} (Netto ${fmtEuro(monthlyBalances[ym].net)})\n`;
+      txt += "\nRIEPILOGO MENSILE EXTRA\n" + "-".repeat(40) + "\n";
+      Object.keys(extraByMonth).sort().forEach(ym => {
+        txt += `${formatYmLabel(ym)}: Extra netto ${fmtEuro(extraByMonth[ym].net)}\n`;
       });
-      downloadFile(`movimenti_effettivi_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
+      downloadFile(`entrate_uscite_extra_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
     });
 
     // Export 3: Proiezione
     document.getElementById("btn-export-proj-csv").addEventListener("click", () => {
-      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Saldo Reale Registrato;Dettaglio\n";
+      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Con Extra;Dettaglio\n";
       const body = lastProjection.map(r =>
-        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};${r.hasActualBalance ? "SI" : "NO"};"${r.details}"`
+        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};${r.hasExtra ? "SI" : "NO"};"${r.details}"`
       ).join("\n");
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.csv`, header + body, "text/csv;charset=utf-8;");
     });
@@ -1070,7 +1060,7 @@
       let txt = `PROIEZIONE CONTO CORRENTE SECONDARIO\nSaldo iniziale: ${fmtEuro(state.initialBalance)} (Partenza: ${state.startMonth} - Fine: ${state.endYear})\n`;
       txt += "=".repeat(85) + "\n";
       lastProjection.forEach(r => {
-        const tag = r.hasActualBalance ? "[SALDO REALE] " : "";
+        const tag = r.hasExtra ? "[+EXTRA] " : "";
         txt += `${r.label.padEnd(10)} | Entrate: ${fmtEuro(r.income).padStart(10)} | Uscite: ${fmtEuro(r.expense).padStart(10)} | Saldo: ${fmtEuro(r.balance).padStart(11)} | ${tag}${r.details}\n`;
       });
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.txt`, txt, "text/plain;charset=utf-8;");
