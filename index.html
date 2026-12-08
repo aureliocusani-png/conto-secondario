@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoraggio Conto Secondario</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- SCHERMATA DI LOGIN -->
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 max-w-md w-full text-center">
+      <div class="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mx-auto mb-4 text-xl font-bold">€</div>
+      <h1 class="text-xl font-bold text-slate-900 mb-2">Conto Secondario</h1>
+      <p class="text-sm text-slate-500 mb-6">Accesso riservato. Autenticati con il tuo account Google autorizzato per sincronizzare i dati.</p>
+      <button id="btn-login" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg transition flex items-center justify-center gap-2 cursor-pointer">
+        <span>Accedi con Google</span>
+      </button>
+      <p id="login-error" class="text-xs text-red-600 mt-4 hidden"></p>
+    </div>
+  </div>
+
+  <!-- APPLICAZIONE PRINCIPALE -->
+  <div id="app-screen" class="hidden flex-1 flex flex-col">
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-slate-900 text-white rounded-lg flex items-center justify-center font-bold text-sm">€</div>
+          <div>
+            <h1 class="font-bold text-slate-900 text-base leading-tight">Monitoraggio Conto Secondario</h1>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span id="db-indicator" class="inline-flex items-center gap-1.5">
+                <span id="db-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="db-text">Connessione...</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="user-email" class="text-xs text-slate-500 hidden sm:inline"></span>
+          <button id="btn-logout" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer">Esci</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 space-y-6">
+
+      <!-- RIEPILOGO E PARAMETRI BASE -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs lg:col-span-2">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4">Parametri di Partenza e Orizzonte</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Iniziale (€)</label>
+              <input type="number" step="0.01" id="cfg-initial-balance" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Mese/Anno Partenza</label>
+              <input type="month" id="cfg-start-month" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Stima fino all'Anno</label>
+              <input type="number" min="2026" max="2060" id="cfg-end-year" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm tabular-nums" />
+            </div>
+            <div class="flex items-end">
+              <button id="btn-save-config" class="w-full py-2 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition cursor-pointer">
+                Aggiorna & Salva
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Saldo Attuale Stimato (Mese Corrente)</span>
+            <div id="kpi-current-balance" class="text-2xl font-bold text-slate-900 mt-1 tabular-nums">€ 0,00</div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-xs">
+            <span class="text-slate-500">Saldo a fine orizzonte (<span id="kpi-end-year-label">-</span>):</span>
+            <span id="kpi-final-balance" class="font-semibold tabular-nums">€ 0,00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- GESTIONE VOCI (FISSE ED EXTRA) -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Entrate e Uscite (Fisse, Periodiche, Occasionali)</h2>
+            <p class="text-xs text-slate-500">Puoi sospendere temporaneamente una voce o impostare una data di interruzione (es. fine rata o assegno).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-items-csv" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci CSV</button>
+            <button id="btn-export-items-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci TXT</button>
+          </div>
+        </div>
+
+        <form id="item-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <input type="hidden" id="item-id" />
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Descrizione</label>
+            <input type="text" id="item-name" required placeholder="Es. Stipendio, Mutuo, Bollo..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
+            <select id="item-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+              <option value="income">Entrata (+)</option>
+              <option value="expense">Uscita (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Importo (€)</label>
+            <input type="number" step="0.01" min="0.01" id="item-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Frequenza</label>
+            <select id="item-freq" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+              <option value="monthly">Fissa Mensile (ogni mese)</option>
+              <option value="once">Occasionale (una tantum)</option>
+              <option value="bimonthly">Periodica: Ogni 2 mesi</option>
+              <option value="quarterly">Periodica: Ogni 3 mesi</option>
+              <option value="semiannual">Periodica: Ogni 6 mesi</option>
+              <option value="annual">Periodica: Annuale (ogni 12 mesi)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Mese Inizio / Evento</label>
+            <input type="month" id="item-start" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Fine / Interruzione (opz.)</label>
+            <input type="month" id="item-end" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div class="sm:col-span-2 lg:col-span-7 flex justify-end gap-2 pt-1">
+            <button type="button" id="btn-cancel-edit" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla modifica</button>
+            <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Salva Voce</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2.5 px-3">Stato</th>
+                <th class="py-2.5 px-3">Descrizione</th>
+                <th class="py-2.5 px-3">Frequenza</th>
+                <th class="py-2.5 px-3">Validità</th>
+                <th class="py-2.5 px-3 text-right">Importo</th>
+                <th class="py-2.5 px-3 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="items-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROIEZIONE MENSILE -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Proiezione Saldo Mese per Mese</h2>
+            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. Espandi per visualizzare fino al termine dell'anno impostato.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-proj-csv" class="text-xs px-3 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium cursor-pointer">Esporta Stima CSV</button>
+            <button id="btn-export-proj-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Stima TXT</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase bg-slate-50">
+                <th class="py-2.5 px-3">Mese</th>
+                <th class="py-2.5 px-3 text-right">Entrate</th>
+                <th class="py-2.5 px-3 text-right">Uscite</th>
+                <th class="py-2.5 px-3 text-right">Delta Mese</th>
+                <th class="py-2.5 px-3 text-right">Saldo Progressivo</th>
+                <th class="py-2.5 px-3">Dettaglio Voci Attive</th>
+              </tr>
+            </thead>
+            <tbody id="projection-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div id="toggle-future-container" class="mt-4 text-center hidden">
+          <button id="btn-toggle-future" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg border border-slate-300 transition cursor-pointer">
+            Mostra mesi successivi
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FIREBASE & LOGICA APP -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBp24hIXnjDPWleGI3AjwN5ooz49oaM42M",
+      authDomain: "conto-secondario.firebaseapp.com",
+      projectId: "conto-secondario",
+      storageBucket: "conto-secondario.firebasestorage.app",
+      messagingSenderId: "150085693859",
+      appId: "1:150085693859:web:71514fc4f4788124112a16"
+    };
+
+    // >>> SOSTITUISCI QUI CON LA TUA EMAIL GOOGLE <<<
+    const ALLOWED_EMAIL = "aurelio.cusani@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const currentYM = new Date().toISOString().slice(0, 7);
+    const currentYear = new Date().getFullYear();
+
+    let state = {
+      initialBalance: 0,
+      startMonth: currentYM,
+      endYear: currentYear + 4,
+      items: [
+        { id: "def-1", name: "Stipendio", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "def-2", name: "Assegno Nucleo Familiare", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "def-3", name: "Rata Auto", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "def-4", name: "Mutuo", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true }
+      ]
+    };
+
+    let showAllMonths = false;
+    let lastProjection = [];
+    let unsubscribeDoc = null;
+
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginError = document.getElementById("login-error");
+    const dbDot = document.getElementById("db-dot");
+    const dbText = document.getElementById("db-text");
+
+    function setDbStatus(status, text) {
+      dbText.textContent = text;
+      dbDot.className = "w-2 h-2 rounded-full " + (
+        status === "online" ? "bg-emerald-500" :
+        status === "syncing" ? "bg-amber-400 animate-pulse" : "bg-red-500"
+      );
+    }
+
+    document.getElementById("btn-login").addEventListener("click", async () => {
+      loginError.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        loginError.textContent = "Errore di accesso: " + err.message;
+        loginError.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (unsubscribeDoc) unsubscribeDoc();
+        loginScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        return;
+      }
+
+      if (user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()) {
+        await signOut(auth);
+        loginError.textContent = `Accesso negato per ${user.email}. Account non autorizzato.`;
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("user-email").textContent = user.email;
+      loginScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      initFirestoreSync(user.uid);
+    });
+
+    function initFirestoreSync(uid) {
+      const docRef = doc(db, "conto_tracker", "dati_principali");
+      setDbStatus("syncing", "Connessione a Firestore...");
+
+      unsubscribeDoc = onSnapshot(docRef, async (snap) => {
+        if (snap.exists()) {
+          state = { ...state, ...snap.data() };
+          setDbStatus("online", "DB Online • Sincronizzato");
+          renderAll();
+        } else {
+          await saveStateToDb();
+        }
+      }, (err) => {
+        console.error(err);
+        setDbStatus("offline", "Errore connessione DB");
+      });
+    }
+
+    async function saveStateToDb() {
+      setDbStatus("syncing", "Salvataggio...");
+      try {
+        const docRef = doc(db, "conto_tracker", "dati_principali");
+        await setDoc(docRef, state);
+        setDbStatus("online", "DB Online • Sincronizzato");
+      } catch (err) {
+        console.error(err);
+        setDbStatus("offline", "Errore salvataggio DB");
+        alert("Errore durante il salvataggio su Firestore: " + err.message);
+      }
+    }
+
+    const fmtEuro = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n || 0);
+    const freqLabels = {
+      monthly: "Fissa Mensile",
+      once: "Occasionale",
+      bimonthly: "Ogni 2 mesi",
+      quarterly: "Ogni 3 mesi",
+      semiannual: "Ogni 6 mesi",
+      annual: "Annuale"
+    };
+
+    function ymToIndex(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return y * 12 + (m - 1);
+    }
+
+    function indexToYm(idx) {
+      const y = Math.floor(idx / 12);
+      const m = (idx % 12) + 1;
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+
+    function formatYmLabel(ym) {
+      const [y, m] = ym.split("-");
+      const nomi = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+      return `${nomi[Number(m) - 1]} ${y}`;
+    }
+
+    function itemAppliesToMonth(item, targetIdx) {
+      if (!item.active || !item.amount || item.amount <= 0) return false;
+      const startIdx = ymToIndex(item.start);
+      if (targetIdx < startIdx) return false;
+      if (item.end && targetIdx > ymToIndex(item.end)) return false;
+
+      const diff = targetIdx - startIdx;
+      switch (item.freq) {
+        case "once": return diff === 0;
+        case "monthly": return true;
+        case "bimonthly": return diff % 2 === 0;
+        case "quarterly": return diff % 3 === 0;
+        case "semiannual": return diff % 6 === 0;
+        case "annual": return diff % 12 === 0;
+        default: return false;
+      }
+    }
+
+    function calculateProjection() {
+      const startIdx = ymToIndex(state.startMonth || currentYM);
+      const endYear = Math.max(Number(state.endYear) || currentYear, Number(state.startMonth.slice(0, 4)));
+      const endIdx = ymToIndex(`${endYear}-12`);
+      const nowIdx = ymToIndex(currentYM);
+
+      let runningBalance = Number(state.initialBalance) || 0;
+      let currentMonthBalance = runningBalance;
+      const rows = [];
+
+      for (let idx = startIdx; idx <= endIdx; idx++) {
+        const ym = indexToYm(idx);
+        let monthIn = 0;
+        let monthOut = 0;
+        let details = [];
+
+        state.items.forEach(item => {
+          if (itemAppliesToMonth(item, idx)) {
+            const val = Number(item.amount);
+            if (item.type === "income") {
+              monthIn += val;
+              details.push(`+${item.name} (${fmtEuro(val)})`);
+            } else {
+              monthOut += val;
+              details.push(`-${item.name} (${fmtEuro(val)})`);
+            }
+          }
+        });
+
+        const delta = monthIn - monthOut;
+        runningBalance += delta;
+
+        if (idx === nowIdx) {
+          currentMonthBalance = runningBalance;
+        }
+
+        rows.push({
+          ym,
+          label: formatYmLabel(ym),
+          income: monthIn,
+          expense: monthOut,
+          delta,
+          balance: runningBalance,
+          details: details.join(", ") || "Nessun movimento",
+          isCurrent: idx === nowIdx
+        });
+      }
+
+      if (nowIdx < startIdx) currentMonthBalance = Number(state.initialBalance) || 0;
+      if (nowIdx > endIdx && rows.length > 0) currentMonthBalance = rows[rows.length - 1].balance;
+
+      lastProjection = rows;
+      return { rows, currentMonthBalance, finalBalance: rows.length ? rows[rows.length - 1].balance : runningBalance };
+    }
+
+    function renderAll() {
+      document.getElementById("cfg-initial-balance").value = state.initialBalance;
+      document.getElementById("cfg-start-month").value = state.startMonth;
+      document.getElementById("cfg-end-year").value = state.endYear;
+      if (!document.getElementById("item-start").value) {
+        document.getElementById("item-start").value = state.startMonth;
+      }
+
+      renderItemsTable();
+      const { rows, currentMonthBalance, finalBalance } = calculateProjection();
+
+      const kpiCurr = document.getElementById("kpi-current-balance");
+      kpiCurr.textContent = fmtEuro(currentMonthBalance);
+      kpiCurr.className = "text-2xl font-bold mt-1 tabular-nums " + (currentMonthBalance < 0 ? "text-red-600" : "text-slate-900");
+
+      document.getElementById("kpi-end-year-label").textContent = state.endYear;
+      const kpiFin = document.getElementById("kpi-final-balance");
+      kpiFin.textContent = fmtEuro(finalBalance);
+      kpiFin.className = "font-semibold tabular-nums " + (finalBalance < 0 ? "text-red-600" : "text-emerald-700");
+
+      renderProjectionTable(rows);
+    }
+
+    function renderItemsTable() {
+      const tbody = document.getElementById("items-table-body");
+      tbody.innerHTML = "";
+
+      state.items.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = item.active ? "hover:bg-slate-50" : "bg-slate-50/70 opacity-60";
+
+        const validity = item.freq === "once"
+          ? `Solo ${formatYmLabel(item.start)}`
+          : `Dal ${formatYmLabel(item.start)}` + (item.end ? ` al ${formatYmLabel(item.end)}` : " (indeterminato)");
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <button data-toggle="${item.id}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+              ${item.active ? "Attiva" : "Sospesa"}
+            </button>
+          </td>
+          <td class="py-2.5 px-3 font-medium text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-600">${freqLabels[item.freq] || item.freq}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500">${validity}</td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${item.type === "income" ? "text-emerald-600" : "text-red-600"}">
+            ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
+          </td>
+          <td class="py-2.5 px-3 text-right space-x-2">
+            <button data-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = state.items.find(i => i.id === btn.dataset.toggle);
+          if (item) { item.active = !item.active; await saveStateToDb(); }
+        });
+      });
+
+      tbody.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.items.find(i => i.id === btn.dataset.edit);
+          if (!item) return;
+          document.getElementById("item-id").value = item.id;
+          document.getElementById("item-name").value = item.name;
+          document.getElementById("item-type").value = item.type;
+          document.getElementById("item-amount").value = item.amount;
+          document.getElementById("item-freq").value = item.freq;
+          document.getElementById("item-start").value = item.start;
+          document.getElementById("item-end").value = item.end || "";
+          document.getElementById("btn-cancel-edit").classList.remove("hidden");
+        });
+      });
+
+      tbody.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Eliminare definitivamente questa voce?")) return;
+          state.items = state.items.filter(i => i.id !== btn.dataset.del);
+          await saveStateToDb();
+        });
+      });
+    }
+
+    function renderProjectionTable(rows) {
+      const tbody = document.getElementById("projection-table-body");
+      tbody.innerHTML = "";
+
+      const visibleRows = showAllMonths ? rows : rows.slice(0, 12);
+
+      visibleRows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.className = r.isCurrent ? "bg-blue-50/60 font-medium" : "hover:bg-slate-50";
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            ${r.label} ${r.isCurrent ? '<span class="ml-1 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded">Oggi</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.income > 0 ? "+" + fmtEuro(r.income) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.expense > 0 ? "-" + fmtEuro(r.expense) : "-"}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums ${r.delta >= 0 ? "text-slate-700" : "text-red-600"}">
+            ${r.delta >= 0 ? "+" : ""}${fmtEuro(r.delta)}
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold tabular-nums ${r.balance < 0 ? "text-red-600 bg-red-50" : "text-slate-900"}">
+            ${fmtEuro(r.balance)}
+          </td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 max-w-md truncate" title="${r.details}">${r.details}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const toggleContainer = document.getElementById("toggle-future-container");
+      const toggleBtn = document.getElementById("btn-toggle-future");
+      if (rows.length > 12) {
+        toggleContainer.classList.remove("hidden");
+        toggleBtn.textContent = showAllMonths
+          ? "Comprimi ai primi 12 mesi"
+          : `Mostra tutti i mesi successivi (altri ${rows.length - 12} mesi fino al ${state.endYear})`;
+      } else {
+        toggleContainer.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("btn-save-config").addEventListener("click", async () => {
+      state.initialBalance = parseFloat(document.getElementById("cfg-initial-balance").value) || 0;
+      state.startMonth = document.getElementById("cfg-start-month").value || currentYM;
+      state.endYear = parseInt(document.getElementById("cfg-end-year").value, 10) || currentYear;
+      await saveStateToDb();
+    });
+
+    document.getElementById("item-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("item-id").value;
+      const newItem = {
+        id: id || "item-" + Date.now(),
+        name: document.getElementById("item-name").value.trim(),
+        type: document.getElementById("item-type").value,
+        amount: parseFloat(document.getElementById("item-amount").value) || 0,
+        freq: document.getElementById("item-freq").value,
+        start: document.getElementById("item-start").value,
+        end: document.getElementById("item-end").value || "",
+        active: true
+      };
+
+      if (id) {
+        const idx = state.items.findIndex(i => i.id === id);
+        if (idx > -1) {
+          newItem.active = state.items[idx].active;
+          state.items[idx] = newItem;
+        }
+      } else {
+        state.items.push(newItem);
+      }
+
+      resetItemForm();
+      await saveStateToDb();
+    });
+
+    function resetItemForm() {
+      document.getElementById("item-form").reset();
+      document.getElementById("item-id").value = "";
+      document.getElementById("item-start").value = state.startMonth;
+      document.getElementById("btn-cancel-edit").classList.add("hidden");
+    }
+
+    document.getElementById("btn-cancel-edit").addEventListener("click", resetItemForm);
+
+    document.getElementById("btn-toggle-future").addEventListener("click", () => {
+      showAllMonths = !showAllMonths;
+      renderProjectionTable(lastProjection);
+    });
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob(["\uFEFF" + content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btn-export-proj-csv").addEventListener("click", () => {
+      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Dettaglio\n";
+      const body = lastProjection.map(r =>
+        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};"${r.details}"`
+      ).join("\n");
+      downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.csv`, header + body, "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-proj-txt").addEventListener("click", () => {
+      let txt = `PROIEZIONE CONTO CORRENTE SECONDARIO\nSaldo iniziale: ${fmtEuro(state.initialBalance)} (Partenza: ${state.startMonth} - Fine: ${state.endYear})\n`;
+      txt += "=".repeat(80) + "\n";
+      lastProjection.forEach(r => {
+        txt += `${r.label.padEnd(10)} | Entrate: ${fmtEuro(r.income).padStart(10)} | Uscite: ${fmtEuro(r.expense).padStart(10)} | Saldo: ${fmtEuro(r.balance).padStart(11)} | ${r.details}\n`;
+      });
+      downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.txt`, txt, "text/plain;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-items-csv").addEventListener("click", () => {
+      const header = "Stato;Descrizione;Tipo;Importo;Frequenza;Mese Inizio;Mese Fine\n";
+      const body = state.items.map(i =>
+        `${i.active ? "Attiva" : "Sospesa"};"${i.name}";${i.type === "income" ? "Entrata" : "Uscita"};${Number(i.amount).toFixed(2).replace(".", ",")};${freqLabels[i.freq]};${i.start};${i.end || "Indeterminato"}`
+      ).join("\n");
+      downloadFile(`voci_conto_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-items-txt").addEventListener("click", () => {
+      let txt = `ELENCO ENTRATE E USCITE CONFIGURATE\n` + "=".repeat(70) + "\n";
+      state.items.forEach(i => {
+        const segno = i.type === "income" ? "+" : "-";
+        txt += `[${i.active ? "ATTIVA " : "SOSPESA"}] ${i.name} | ${segno}${fmtEuro(i.amount)} | ${freqLabels[i.freq]} | Dal ${i.start}${i.end ? " al " + i.end : ""}\n`;
+      });
+      downloadFile(`voci_conto_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
+    });
+  </script>
+</body>
+</html>
