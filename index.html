@@ -4,16 +4,133 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Monitoraggio Conto Secondario</title>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("conto_tracker_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background-color: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* TEMA SCURO */
+    html.dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    html.dark header,
+    html.dark section,
+    html.dark #login-screen > div {
+      background-color: #111827 !important;
+      border-color: #1e293b !important;
+      color: #e2e8f0;
+    }
+    html.dark form {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+    }
+    html.dark input,
+    html.dark select {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark input::placeholder {
+      color: #94a3b8 !important;
+    }
+    html.dark thead tr {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      color: #94a3b8 !important;
+    }
+    html.dark tbody,
+    html.dark tbody tr {
+      border-color: #1e293b !important;
+    }
+    html.dark tbody tr:hover {
+      background-color: #1e293b66 !important;
+    }
+    html.dark .bg-blue-50\/60,
+    html.dark .bg-blue-50\/70 {
+      background-color: #17255480 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70 {
+      background-color: #0f172a99 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-slate-100:hover {
+      background-color: #334155 !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-800 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-700 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark .border-slate-200,
+    html.dark .border-slate-300,
+    html.dark .border-slate-100 {
+      border-color: #1e293b !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover {
+      background-color: #1e293b !important;
+    }
+    html.dark .text-emerald-700,
+    html.dark .text-emerald-600 {
+      color: #34d399 !important;
+    }
+    html.dark .text-red-700,
+    html.dark .text-red-600 {
+      color: #f87171 !important;
+    }
+    html.dark .bg-red-50 {
+      background-color: #450a0a80 !important;
+    }
+    html.dark .bg-emerald-100 {
+      background-color: #064e3b !important;
+      color: #a7f3d0 !important;
+    }
+    html.dark .bg-amber-100 {
+      background-color: #78350f !important;
+      color: #fde68a !important;
+    }
+    html.dark .bg-indigo-100 {
+      background-color: #312e81 !important;
+      color: #c7d2fe !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- SCHERMATA DI LOGIN -->
-  <div id="login-screen" class="flex-1 flex items-center justify-center p-4">
+  <div id="login-screen" class="flex-1 flex items-center justify-center p-4 relative">
+    <button id="btn-theme-login" type="button" class="absolute top-4 right-4 text-xs px-3 py-1.5 border border-slate-300 bg-white rounded-lg hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1.5 cursor-pointer">
+      <span id="theme-icon-login">🌙</span>
+      <span id="theme-label-login">Tema Scuro</span>
+    </button>
+
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 max-w-md w-full text-center">
       <div class="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mx-auto mb-4 text-xl font-bold">€</div>
       <h1 class="text-xl font-bold text-slate-900 mb-2">Conto Secondario</h1>
@@ -43,8 +160,12 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
-          <span id="user-email" class="text-xs text-slate-500 hidden sm:inline"></span>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="user-email" class="text-xs text-slate-500 hidden md:inline"></span>
+          <button id="btn-theme-app" type="button" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 font-medium flex items-center gap-1.5 cursor-pointer" title="Cambia tema Chiaro / Scuro">
+            <span id="theme-icon-app">🌙</span>
+            <span id="theme-label-app">Scuro</span>
+          </button>
           <button id="btn-logout" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer">Esci</button>
         </div>
       </div>
@@ -89,41 +210,40 @@
         </div>
       </section>
 
-      <!-- GESTIONE VOCI (FISSE ED EXTRA) -->
+      <!-- SEZIONE 1: VOCI FISSE E PERIODICHE -->
       <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Entrate e Uscite (Fisse, Periodiche, Occasionali)</h2>
-            <p class="text-xs text-slate-500">Puoi sospendere temporaneamente una voce o impostare una data di interruzione (es. fine rata o assegno).</p>
+            <h2 class="text-base font-bold text-slate-900">1. Entrate e Uscite Fisse o Periodiche</h2>
+            <p class="text-xs text-slate-500">Stipendio, assegno nucleo familiare, rata auto, mutuo e ricorrenze periodiche. Puoi sospenderle o impostare una data di fine.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="btn-export-items-csv" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci CSV</button>
-            <button id="btn-export-items-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Voci TXT</button>
+            <button id="btn-export-rec-csv" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Fisse/Periodiche CSV</button>
+            <button id="btn-export-rec-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Fisse/Periodiche TXT</button>
           </div>
         </div>
 
-        <form id="item-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
-          <input type="hidden" id="item-id" />
+        <form id="rec-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <input type="hidden" id="rec-id" />
           <div class="lg:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Descrizione</label>
-            <input type="text" id="item-name" required placeholder="Es. Stipendio, Mutuo, Bollo..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            <input type="text" id="rec-name" required placeholder="Es. Stipendio, Mutuo, Rata Auto..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
-            <select id="item-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+            <select id="rec-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
               <option value="income">Entrata (+)</option>
               <option value="expense">Uscita (-)</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Importo (€)</label>
-            <input type="number" step="0.01" min="0.01" id="item-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+            <input type="number" step="0.01" min="0.01" id="rec-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Frequenza</label>
-            <select id="item-freq" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+            <select id="rec-freq" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
               <option value="monthly">Fissa Mensile (ogni mese)</option>
-              <option value="once">Occasionale (una tantum)</option>
               <option value="bimonthly">Periodica: Ogni 2 mesi</option>
               <option value="quarterly">Periodica: Ogni 3 mesi</option>
               <option value="semiannual">Periodica: Ogni 6 mesi</option>
@@ -131,16 +251,16 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Mese Inizio / Evento</label>
-            <input type="month" id="item-start" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Mese Inizio</label>
+            <input type="month" id="rec-start" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Fine / Interruzione (opz.)</label>
-            <input type="month" id="item-end" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+            <input type="month" id="rec-end" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
           </div>
           <div class="sm:col-span-2 lg:col-span-7 flex justify-end gap-2 pt-1">
-            <button type="button" id="btn-cancel-edit" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla modifica</button>
-            <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Salva Voce</button>
+            <button type="button" id="btn-cancel-rec" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla modifica</button>
+            <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Salva Voce Fissa/Periodica</button>
           </div>
         </form>
 
@@ -156,17 +276,132 @@
                 <th class="py-2.5 px-3 text-right">Azioni</th>
               </tr>
             </thead>
-            <tbody id="items-table-body" class="divide-y divide-slate-100"></tbody>
+            <tbody id="rec-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- PROIEZIONE MENSILE -->
+      <!-- SEZIONE 2: VOCI OCCASIONALI (CON DATA ESATTA) -->
       <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Proiezione Saldo Mese per Mese</h2>
-            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. Espandi per visualizzare fino al termine dell'anno impostato.</p>
+            <h2 class="text-base font-bold text-slate-900">2. Entrate e Uscite Occasionali (Giorno Specifico)</h2>
+            <p class="text-xs text-slate-500">Movimenti extra una tantum effettuati o ricevuti in una data precisa (es. rimborso, bollo, manutenzione straordinaria).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-occ-csv" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Occasionali CSV</button>
+            <button id="btn-export-occ-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Occasionali TXT</button>
+          </div>
+        </div>
+
+        <form id="occ-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <input type="hidden" id="occ-id" />
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Descrizione</label>
+            <input type="text" id="occ-name" required placeholder="Es. Bollo auto, Rimborso, Bonus..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
+            <select id="occ-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+              <option value="income">Entrata (+)</option>
+              <option value="expense">Uscita (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Importo (€)</label>
+            <input type="number" step="0.01" min="0.01" id="occ-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Data Evento (Giorno)</label>
+            <input type="date" id="occ-date" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="button" id="btn-cancel-occ" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla</button>
+            <button type="submit" class="w-full px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Salva Occasionale</button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2.5 px-3">Stato</th>
+                <th class="py-2.5 px-3">Data</th>
+                <th class="py-2.5 px-3">Descrizione</th>
+                <th class="py-2.5 px-3 text-right">Importo</th>
+                <th class="py-2.5 px-3 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="occ-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZIONE 3: REGISTRAZIONE E VISUALIZZAZIONE ENTRATE/USCITE EFFETTIVE -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">3. Registrazione e Visualizzazione Entrate e Uscite Effettive</h2>
+            <p class="text-xs text-slate-500">Registra i movimenti reali avvenuti sul conto. Il <strong>saldo mensile</strong> calcolato qui viene applicato come saldo di fine mese nella Proiezione per allineare i mesi successivi alla realtà.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-act-csv" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Effettive CSV</button>
+            <button id="btn-export-act-txt" class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg hover:bg-slate-50 font-medium cursor-pointer">Esporta Effettive TXT</button>
+          </div>
+        </div>
+
+        <form id="act-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5">
+          <input type="hidden" id="act-id" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Data Movimento</label>
+            <input type="date" id="act-date" required class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Descrizione</label>
+            <input type="text" id="act-name" required placeholder="Es. Accredito stipendio, Addebito mutuo..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
+            <select id="act-type" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm">
+              <option value="income">Entrata (+)</option>
+              <option value="expense">Uscita (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Importo (€)</label>
+            <input type="number" step="0.01" min="0.01" id="act-amount" required placeholder="0.00" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm tabular-nums" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="button" id="btn-cancel-act" class="hidden px-3 py-1.5 text-xs border border-slate-300 rounded-lg hover:bg-slate-200 cursor-pointer">Annulla</button>
+            <button type="submit" class="w-full px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition cursor-pointer">Registra Movimento</button>
+          </div>
+        </form>
+
+        <!-- Riepilogo Saldi Mensili Effettivi -->
+        <div id="actual-monthly-summary" class="mb-4 flex flex-wrap gap-2"></div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2.5 px-3">Data</th>
+                <th class="py-2.5 px-3">Mese</th>
+                <th class="py-2.5 px-3">Descrizione</th>
+                <th class="py-2.5 px-3 text-right">Importo</th>
+                <th class="py-2.5 px-3 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="act-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZIONE 4: PROIEZIONE MENSILE -->
+      <section class="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">4. Proiezione Saldo Mese per Mese</h2>
+            <p class="text-xs text-slate-500">I primi 12 mesi sono sempre visibili. I mesi con movimenti effettivi registrati usano il relativo saldo mensile come base per i mesi seguenti.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-proj-csv" class="text-xs px-3 py-1.5 bg-slate-900 text-white rounded-lg hover:bg-slate-800 font-medium cursor-pointer">Esporta Stima CSV</button>
@@ -183,7 +418,7 @@
                 <th class="py-2.5 px-3 text-right">Uscite</th>
                 <th class="py-2.5 px-3 text-right">Delta Mese</th>
                 <th class="py-2.5 px-3 text-right">Saldo Progressivo</th>
-                <th class="py-2.5 px-3">Dettaglio Voci Attive</th>
+                <th class="py-2.5 px-3">Dettaglio / Allineamento</th>
               </tr>
             </thead>
             <tbody id="projection-table-body" class="divide-y divide-slate-100"></tbody>
@@ -204,7 +439,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBp24hIXnjDPWleGI3AjwN5ooz49oaM42M",
@@ -223,30 +458,71 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    const currentYM = new Date().toISOString().slice(0, 7);
-    const currentYear = new Date().getFullYear();
+    const now = new Date();
+    const currentYM = now.toISOString().slice(0, 7);
+    const currentDate = now.toISOString().slice(0, 10);
+    const currentYear = now.getFullYear();
 
     let state = {
+      theme: localStorage.getItem("conto_tracker_theme") === "dark" ? "dark" : "light",
       initialBalance: 0,
       startMonth: currentYM,
       endYear: currentYear + 4,
-      items: [
-        { id: "def-1", name: "Stipendio", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
-        { id: "def-2", name: "Assegno Nucleo Familiare", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
-        { id: "def-3", name: "Rata Auto", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
-        { id: "def-4", name: "Mutuo", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true }
-      ]
+      recurringItems: [
+        { id: "rec-1", name: "Stipendio", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "rec-2", name: "Assegno Nucleo Familiare", type: "income", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "rec-3", name: "Rata Auto", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true },
+        { id: "rec-4", name: "Mutuo", type: "expense", amount: 0, freq: "monthly", start: currentYM, end: "", active: true }
+      ],
+      occasionalItems: [],
+      actualTransactions: []
     };
 
     let showAllMonths = false;
     let lastProjection = [];
     let unsubscribeDoc = null;
+    let isLoggedIn = false;
 
     const loginScreen = document.getElementById("login-screen");
     const appScreen = document.getElementById("app-screen");
     const loginError = document.getElementById("login-error");
     const dbDot = document.getElementById("db-dot");
     const dbText = document.getElementById("db-text");
+
+    function applyTheme(themeName, persistDb = false) {
+      const isDark = themeName === "dark";
+      state.theme = isDark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", isDark);
+      localStorage.setItem("conto_tracker_theme", state.theme);
+
+      const iconApp = document.getElementById("theme-icon-app");
+      const labelApp = document.getElementById("theme-label-app");
+      const iconLogin = document.getElementById("theme-icon-login");
+      const labelLogin = document.getElementById("theme-label-login");
+
+      if (iconApp && labelApp) {
+        iconApp.textContent = isDark ? "☀️" : "🌙";
+        labelApp.textContent = isDark ? "Chiaro" : "Scuro";
+      }
+      if (iconLogin && labelLogin) {
+        iconLogin.textContent = isDark ? "☀️" : "🌙";
+        labelLogin.textContent = isDark ? "Tema Chiaro" : "Tema Scuro";
+      }
+
+      if (persistDb && isLoggedIn) {
+        saveStateToDb();
+      }
+    }
+
+    document.getElementById("btn-theme-app").addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark", true);
+    });
+
+    document.getElementById("btn-theme-login").addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark", false);
+    });
+
+    applyTheme(state.theme, false);
 
     function setDbStatus(status, text) {
       dbText.textContent = text;
@@ -270,6 +546,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        isLoggedIn = false;
         if (unsubscribeDoc) unsubscribeDoc();
         loginScreen.classList.remove("hidden");
         appScreen.classList.add("hidden");
@@ -277,25 +554,43 @@
       }
 
       if (user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()) {
+        isLoggedIn = false;
         await signOut(auth);
         loginError.textContent = `Accesso negato per ${user.email}. Account non autorizzato.`;
         loginError.classList.remove("hidden");
         return;
       }
 
+      isLoggedIn = true;
       document.getElementById("user-email").textContent = user.email;
       loginScreen.classList.add("hidden");
       appScreen.classList.remove("hidden");
       initFirestoreSync(user.uid);
     });
 
-    function initFirestoreSync(uid) {
+    function normalizeState(raw) {
+      const merged = { ...state, ...raw };
+      // Compatibilità con eventuale vecchia struttura "items"
+      if (Array.isArray(raw.items) && !raw.recurringItems && !raw.occasionalItems) {
+        merged.recurringItems = raw.items.filter(i => i.freq !== "once");
+        merged.occasionalItems = raw.items
+          .filter(i => i.freq === "once")
+          .map(i => ({ ...i, date: i.date || `${i.start || currentYM}-01` }));
+      }
+      merged.recurringItems = Array.isArray(merged.recurringItems) ? merged.recurringItems : [];
+      merged.occasionalItems = Array.isArray(merged.occasionalItems) ? merged.occasionalItems : [];
+      merged.actualTransactions = Array.isArray(merged.actualTransactions) ? merged.actualTransactions : [];
+      return merged;
+    }
+
+    function initFirestoreSync() {
       const docRef = doc(db, "conto_tracker", "dati_principali");
       setDbStatus("syncing", "Connessione a Firestore...");
 
       unsubscribeDoc = onSnapshot(docRef, async (snap) => {
         if (snap.exists()) {
-          state = { ...state, ...snap.data() };
+          state = normalizeState(snap.data());
+          applyTheme(state.theme || "light", false);
           setDbStatus("online", "DB Online • Sincronizzato");
           renderAll();
         } else {
@@ -323,7 +618,6 @@
     const fmtEuro = (n) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n || 0);
     const freqLabels = {
       monthly: "Fissa Mensile",
-      once: "Occasionale",
       bimonthly: "Ogni 2 mesi",
       quarterly: "Ogni 3 mesi",
       semiannual: "Ogni 6 mesi",
@@ -342,12 +636,19 @@
     }
 
     function formatYmLabel(ym) {
+      if (!ym) return "-";
       const [y, m] = ym.split("-");
       const nomi = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
       return `${nomi[Number(m) - 1]} ${y}`;
     }
 
-    function itemAppliesToMonth(item, targetIdx) {
+    function formatDateIt(ymd) {
+      if (!ymd) return "-";
+      const [y, m, d] = ymd.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function recurringAppliesToMonth(item, targetIdx) {
       if (!item.active || !item.amount || item.amount <= 0) return false;
       const startIdx = ymToIndex(item.start);
       if (targetIdx < startIdx) return false;
@@ -355,7 +656,6 @@
 
       const diff = targetIdx - startIdx;
       switch (item.freq) {
-        case "once": return diff === 0;
         case "monthly": return true;
         case "bimonthly": return diff % 2 === 0;
         case "quarterly": return diff % 3 === 0;
@@ -365,13 +665,58 @@
       }
     }
 
+    // Calcola il saldo mensile per ciascun mese a partire dai movimenti effettivi registrati
+    function computeActualMonthlyBalances() {
+      const byMonth = {};
+      state.actualTransactions.forEach(tx => {
+        const ym = (tx.date || "").slice(0, 7);
+        if (!ym) return;
+        if (!byMonth[ym]) byMonth[ym] = { income: 0, expense: 0, net: 0, count: 0 };
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === "income") {
+          byMonth[ym].income += amt;
+          byMonth[ym].net += amt;
+        } else {
+          byMonth[ym].expense += amt;
+          byMonth[ym].net -= amt;
+        }
+        byMonth[ym].count += 1;
+      });
+
+      const sortedYms = Object.keys(byMonth).sort();
+      let running = Number(state.initialBalance) || 0;
+      const monthlyBalances = {}; // ym -> saldo mensile effettivo (fine mese)
+
+      sortedYms.forEach(ym => {
+        running += byMonth[ym].net;
+        monthlyBalances[ym] = {
+          balance: running,
+          income: byMonth[ym].income,
+          expense: byMonth[ym].expense,
+          net: byMonth[ym].net,
+          count: byMonth[ym].count
+        };
+      });
+
+      return { byMonth, monthlyBalances };
+    }
+
     function calculateProjection() {
       const startIdx = ymToIndex(state.startMonth || currentYM);
-      const endYear = Math.max(Number(state.endYear) || currentYear, Number(state.startMonth.slice(0, 4)));
+      const endYear = Math.max(Number(state.endYear) || currentYear, Number((state.startMonth || currentYM).slice(0, 4)));
       const endIdx = ymToIndex(`${endYear}-12`);
       const nowIdx = ymToIndex(currentYM);
 
+      const { monthlyBalances: actualBalances } = computeActualMonthlyBalances();
+
+      // Se ci sono movimenti effettivi antecedenti al mese di partenza, aggiorna il saldo di base
       let runningBalance = Number(state.initialBalance) || 0;
+      Object.keys(actualBalances).sort().forEach(ym => {
+        if (ymToIndex(ym) < startIdx) {
+          runningBalance = actualBalances[ym].balance;
+        }
+      });
+
       let currentMonthBalance = runningBalance;
       const rows = [];
 
@@ -381,8 +726,9 @@
         let monthOut = 0;
         let details = [];
 
-        state.items.forEach(item => {
-          if (itemAppliesToMonth(item, idx)) {
+        // 1. Fisse e periodiche
+        state.recurringItems.forEach(item => {
+          if (recurringAppliesToMonth(item, idx)) {
             const val = Number(item.amount);
             if (item.type === "income") {
               monthIn += val;
@@ -394,8 +740,33 @@
           }
         });
 
+        // 2. Occasionali nel mese
+        state.occasionalItems.forEach(item => {
+          if (!item.active || !item.amount || item.amount <= 0) return;
+          const itemYm = (item.date || "").slice(0, 7);
+          if (itemYm === ym) {
+            const val = Number(item.amount);
+            const dayTag = item.date ? ` [${formatDateIt(item.date)}]` : "";
+            if (item.type === "income") {
+              monthIn += val;
+              details.push(`+${item.name}${dayTag} (${fmtEuro(val)})`);
+            } else {
+              monthOut += val;
+              details.push(`-${item.name}${dayTag} (${fmtEuro(val)})`);
+            }
+          }
+        });
+
         const delta = monthIn - monthOut;
-        runningBalance += delta;
+        const hasActualBalance = Object.prototype.hasOwnProperty.call(actualBalances, ym);
+
+        if (hasActualBalance) {
+          // Opzione A: applica il saldo mensile effettivo registrato come saldo del mese
+          runningBalance = actualBalances[ym].balance;
+          details.unshift(`Saldo effettivo registrato (${fmtEuro(runningBalance)})`);
+        } else {
+          runningBalance += delta;
+        }
 
         if (idx === nowIdx) {
           currentMonthBalance = runningBalance;
@@ -408,12 +779,13 @@
           expense: monthOut,
           delta,
           balance: runningBalance,
-          details: details.join(", ") || "Nessun movimento",
+          hasActualBalance,
+          details: details.join(", ") || "Nessun movimento pianificato",
           isCurrent: idx === nowIdx
         });
       }
 
-      if (nowIdx < startIdx) currentMonthBalance = Number(state.initialBalance) || 0;
+      if (nowIdx < startIdx) currentMonthBalance = runningBalance;
       if (nowIdx > endIdx && rows.length > 0) currentMonthBalance = rows[rows.length - 1].balance;
 
       lastProjection = rows;
@@ -424,11 +796,21 @@
       document.getElementById("cfg-initial-balance").value = state.initialBalance;
       document.getElementById("cfg-start-month").value = state.startMonth;
       document.getElementById("cfg-end-year").value = state.endYear;
-      if (!document.getElementById("item-start").value) {
-        document.getElementById("item-start").value = state.startMonth;
+
+      if (!document.getElementById("rec-start").value) {
+        document.getElementById("rec-start").value = state.startMonth;
+      }
+      if (!document.getElementById("occ-date").value) {
+        document.getElementById("occ-date").value = currentDate;
+      }
+      if (!document.getElementById("act-date").value) {
+        document.getElementById("act-date").value = currentDate;
       }
 
-      renderItemsTable();
+      renderRecurringTable();
+      renderOccasionalTable();
+      renderActualSection();
+
       const { rows, currentMonthBalance, finalBalance } = calculateProjection();
 
       const kpiCurr = document.getElementById("kpi-current-balance");
@@ -443,21 +825,23 @@
       renderProjectionTable(rows);
     }
 
-    function renderItemsTable() {
-      const tbody = document.getElementById("items-table-body");
+    function renderRecurringTable() {
+      const tbody = document.getElementById("rec-table-body");
       tbody.innerHTML = "";
 
-      state.items.forEach(item => {
+      if (!state.recurringItems.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-xs text-slate-500">Nessuna voce fissa o periodica configurata.</td></tr>`;
+        return;
+      }
+
+      state.recurringItems.forEach(item => {
         const tr = document.createElement("tr");
         tr.className = item.active ? "hover:bg-slate-50" : "bg-slate-50/70 opacity-60";
-
-        const validity = item.freq === "once"
-          ? `Solo ${formatYmLabel(item.start)}`
-          : `Dal ${formatYmLabel(item.start)}` + (item.end ? ` al ${formatYmLabel(item.end)}` : " (indeterminato)");
+        const validity = `Dal ${formatYmLabel(item.start)}` + (item.end ? ` al ${formatYmLabel(item.end)}` : " (indeterminato)");
 
         tr.innerHTML = `
           <td class="py-2.5 px-3">
-            <button data-toggle="${item.id}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+            <button data-rec-toggle="${item.id}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
               ${item.active ? "Attiva" : "Sospesa"}
             </button>
           </td>
@@ -468,39 +852,173 @@
             ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
           </td>
           <td class="py-2.5 px-3 text-right space-x-2">
-            <button data-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
-            <button data-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+            <button data-rec-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-rec-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
           </td>
         `;
         tbody.appendChild(tr);
       });
 
-      tbody.querySelectorAll("[data-toggle]").forEach(btn => {
+      tbody.querySelectorAll("[data-rec-toggle]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          const item = state.items.find(i => i.id === btn.dataset.toggle);
+          const item = state.recurringItems.find(i => i.id === btn.dataset.recToggle);
           if (item) { item.active = !item.active; await saveStateToDb(); }
         });
       });
 
-      tbody.querySelectorAll("[data-edit]").forEach(btn => {
+      tbody.querySelectorAll("[data-rec-edit]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const item = state.items.find(i => i.id === btn.dataset.edit);
+          const item = state.recurringItems.find(i => i.id === btn.dataset.recEdit);
           if (!item) return;
-          document.getElementById("item-id").value = item.id;
-          document.getElementById("item-name").value = item.name;
-          document.getElementById("item-type").value = item.type;
-          document.getElementById("item-amount").value = item.amount;
-          document.getElementById("item-freq").value = item.freq;
-          document.getElementById("item-start").value = item.start;
-          document.getElementById("item-end").value = item.end || "";
-          document.getElementById("btn-cancel-edit").classList.remove("hidden");
+          document.getElementById("rec-id").value = item.id;
+          document.getElementById("rec-name").value = item.name;
+          document.getElementById("rec-type").value = item.type;
+          document.getElementById("rec-amount").value = item.amount;
+          document.getElementById("rec-freq").value = item.freq;
+          document.getElementById("rec-start").value = item.start;
+          document.getElementById("rec-end").value = item.end || "";
+          document.getElementById("btn-cancel-rec").classList.remove("hidden");
         });
       });
 
-      tbody.querySelectorAll("[data-del]").forEach(btn => {
+      tbody.querySelectorAll("[data-rec-del]").forEach(btn => {
         btn.addEventListener("click", async () => {
-          if (!confirm("Eliminare definitivamente questa voce?")) return;
-          state.items = state.items.filter(i => i.id !== btn.dataset.del);
+          if (!confirm("Eliminare definitivamente questa voce fissa/periodica?")) return;
+          state.recurringItems = state.recurringItems.filter(i => i.id !== btn.dataset.recDel);
+          await saveStateToDb();
+        });
+      });
+    }
+
+    function renderOccasionalTable() {
+      const tbody = document.getElementById("occ-table-body");
+      tbody.innerHTML = "";
+
+      const sorted = [...state.occasionalItems].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">Nessuna voce occasionale inserita.</td></tr>`;
+        return;
+      }
+
+      sorted.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = item.active ? "hover:bg-slate-50" : "bg-slate-50/70 opacity-60";
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <button data-occ-toggle="${item.id}" class="px-2 py-0.5 rounded text-xs font-medium cursor-pointer ${item.active ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
+              ${item.active ? "Attiva" : "Sospesa"}
+            </button>
+          </td>
+          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${formatDateIt(item.date)}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-900">${item.name}</td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${item.type === "income" ? "text-emerald-600" : "text-red-600"}">
+            ${item.type === "income" ? "+" : "-"} ${fmtEuro(item.amount)}
+          </td>
+          <td class="py-2.5 px-3 text-right space-x-2">
+            <button data-occ-edit="${item.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-occ-del="${item.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-occ-toggle]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = state.occasionalItems.find(i => i.id === btn.dataset.occToggle);
+          if (item) { item.active = !item.active; await saveStateToDb(); }
+        });
+      });
+
+      tbody.querySelectorAll("[data-occ-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = state.occasionalItems.find(i => i.id === btn.dataset.occEdit);
+          if (!item) return;
+          document.getElementById("occ-id").value = item.id;
+          document.getElementById("occ-name").value = item.name;
+          document.getElementById("occ-type").value = item.type;
+          document.getElementById("occ-amount").value = item.amount;
+          document.getElementById("occ-date").value = item.date || currentDate;
+          document.getElementById("btn-cancel-occ").classList.remove("hidden");
+        });
+      });
+
+      tbody.querySelectorAll("[data-occ-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Eliminare definitivamente questa voce occasionale?")) return;
+          state.occasionalItems = state.occasionalItems.filter(i => i.id !== btn.dataset.occDel);
+          await saveStateToDb();
+        });
+      });
+    }
+
+    function renderActualSection() {
+      const { monthlyBalances } = computeActualMonthlyBalances();
+      const summaryBox = document.getElementById("actual-monthly-summary");
+      summaryBox.innerHTML = "";
+
+      const yms = Object.keys(monthlyBalances).sort();
+      if (yms.length) {
+        yms.forEach(ym => {
+          const info = monthlyBalances[ym];
+          const badge = document.createElement("div");
+          badge.className = "px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs flex items-center gap-2";
+          badge.innerHTML = `
+            <span class="font-semibold text-slate-800">${formatYmLabel(ym)}:</span>
+            <span class="tabular-nums ${info.net >= 0 ? "text-emerald-700" : "text-red-700"}">Netto ${info.net >= 0 ? "+" : ""}${fmtEuro(info.net)}</span>
+            <span class="text-slate-400">•</span>
+            <span class="font-bold tabular-nums text-slate-900">Saldo mese: ${fmtEuro(info.balance)}</span>
+          `;
+          summaryBox.appendChild(badge);
+        });
+      }
+
+      const tbody = document.getElementById("act-table-body");
+      tbody.innerHTML = "";
+
+      const sortedTx = [...state.actualTransactions].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      if (!sortedTx.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-4 px-3 text-center text-xs text-slate-500">Nessun movimento effettivo registrato.</td></tr>`;
+        return;
+      }
+
+      sortedTx.forEach(tx => {
+        const ym = (tx.date || "").slice(0, 7);
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 text-xs font-medium text-slate-700 whitespace-nowrap">${formatDateIt(tx.date)}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatYmLabel(ym)}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-900">${tx.name}</td>
+          <td class="py-2.5 px-3 text-right font-semibold tabular-nums ${tx.type === "income" ? "text-emerald-600" : "text-red-600"}">
+            ${tx.type === "income" ? "+" : "-"} ${fmtEuro(tx.amount)}
+          </td>
+          <td class="py-2.5 px-3 text-right space-x-2">
+            <button data-act-edit="${tx.id}" class="text-xs text-blue-600 hover:underline cursor-pointer">Modifica</button>
+            <button data-act-del="${tx.id}" class="text-xs text-red-600 hover:underline cursor-pointer">Elimina</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-act-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tx = state.actualTransactions.find(i => i.id === btn.dataset.actEdit);
+          if (!tx) return;
+          document.getElementById("act-id").value = tx.id;
+          document.getElementById("act-date").value = tx.date || currentDate;
+          document.getElementById("act-name").value = tx.name;
+          document.getElementById("act-type").value = tx.type;
+          document.getElementById("act-amount").value = tx.amount;
+          document.getElementById("btn-cancel-act").classList.remove("hidden");
+        });
+      });
+
+      tbody.querySelectorAll("[data-act-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Eliminare questo movimento effettivo?")) return;
+          state.actualTransactions = state.actualTransactions.filter(i => i.id !== btn.dataset.actDel);
           await saveStateToDb();
         });
       });
@@ -514,12 +1032,19 @@
 
       visibleRows.forEach(r => {
         const tr = document.createElement("tr");
-        tr.className = r.isCurrent ? "bg-blue-50/60 font-medium" : "hover:bg-slate-50";
+        tr.className = r.hasActualBalance
+          ? "bg-blue-50/70 font-medium"
+          : (r.isCurrent ? "bg-slate-100/70 font-medium" : "hover:bg-slate-50");
+
+        const actualBadge = r.hasActualBalance
+          ? '<span class="ml-1.5 text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-semibold">Saldo Reale</span>'
+          : '';
+        const todayBadge = r.isCurrent
+          ? '<span class="ml-1 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded">Oggi</span>'
+          : '';
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 whitespace-nowrap">
-            ${r.label} ${r.isCurrent ? '<span class="ml-1 text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded">Oggi</span>' : ''}
-          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${r.label}${todayBadge}${actualBadge}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-emerald-700">${r.income > 0 ? "+" + fmtEuro(r.income) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-red-700">${r.expense > 0 ? "-" + fmtEuro(r.expense) : "-"}</td>
           <td class="py-2.5 px-3 text-right tabular-nums ${r.delta >= 0 ? "text-slate-700" : "text-red-600"}">
@@ -545,6 +1070,7 @@
       }
     }
 
+    // Salvataggio Configurazione
     document.getElementById("btn-save-config").addEventListener("click", async () => {
       state.initialBalance = parseFloat(document.getElementById("cfg-initial-balance").value) || 0;
       state.startMonth = document.getElementById("cfg-start-month").value || currentYM;
@@ -552,42 +1078,114 @@
       await saveStateToDb();
     });
 
-    document.getElementById("item-form").addEventListener("submit", async (e) => {
+    // Form Fisse e Periodiche
+    document.getElementById("rec-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const id = document.getElementById("item-id").value;
-      const newItem = {
-        id: id || "item-" + Date.now(),
-        name: document.getElementById("item-name").value.trim(),
-        type: document.getElementById("item-type").value,
-        amount: parseFloat(document.getElementById("item-amount").value) || 0,
-        freq: document.getElementById("item-freq").value,
-        start: document.getElementById("item-start").value,
-        end: document.getElementById("item-end").value || "",
+      const id = document.getElementById("rec-id").value;
+      const item = {
+        id: id || "rec-" + Date.now(),
+        name: document.getElementById("rec-name").value.trim(),
+        type: document.getElementById("rec-type").value,
+        amount: parseFloat(document.getElementById("rec-amount").value) || 0,
+        freq: document.getElementById("rec-freq").value,
+        start: document.getElementById("rec-start").value,
+        end: document.getElementById("rec-end").value || "",
         active: true
       };
 
       if (id) {
-        const idx = state.items.findIndex(i => i.id === id);
+        const idx = state.recurringItems.findIndex(i => i.id === id);
         if (idx > -1) {
-          newItem.active = state.items[idx].active;
-          state.items[idx] = newItem;
+          item.active = state.recurringItems[idx].active;
+          state.recurringItems[idx] = item;
         }
       } else {
-        state.items.push(newItem);
+        state.recurringItems.push(item);
       }
 
-      resetItemForm();
+      document.getElementById("rec-form").reset();
+      document.getElementById("rec-id").value = "";
+      document.getElementById("rec-start").value = state.startMonth;
+      document.getElementById("btn-cancel-rec").classList.add("hidden");
       await saveStateToDb();
     });
 
-    function resetItemForm() {
-      document.getElementById("item-form").reset();
-      document.getElementById("item-id").value = "";
-      document.getElementById("item-start").value = state.startMonth;
-      document.getElementById("btn-cancel-edit").classList.add("hidden");
-    }
+    document.getElementById("btn-cancel-rec").addEventListener("click", () => {
+      document.getElementById("rec-form").reset();
+      document.getElementById("rec-id").value = "";
+      document.getElementById("rec-start").value = state.startMonth;
+      document.getElementById("btn-cancel-rec").classList.add("hidden");
+    });
 
-    document.getElementById("btn-cancel-edit").addEventListener("click", resetItemForm);
+    // Form Occasionali
+    document.getElementById("occ-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("occ-id").value;
+      const item = {
+        id: id || "occ-" + Date.now(),
+        name: document.getElementById("occ-name").value.trim(),
+        type: document.getElementById("occ-type").value,
+        amount: parseFloat(document.getElementById("occ-amount").value) || 0,
+        date: document.getElementById("occ-date").value || currentDate,
+        active: true
+      };
+
+      if (id) {
+        const idx = state.occasionalItems.findIndex(i => i.id === id);
+        if (idx > -1) {
+          item.active = state.occasionalItems[idx].active;
+          state.occasionalItems[idx] = item;
+        }
+      } else {
+        state.occasionalItems.push(item);
+      }
+
+      document.getElementById("occ-form").reset();
+      document.getElementById("occ-id").value = "";
+      document.getElementById("occ-date").value = currentDate;
+      document.getElementById("btn-cancel-occ").classList.add("hidden");
+      await saveStateToDb();
+    });
+
+    document.getElementById("btn-cancel-occ").addEventListener("click", () => {
+      document.getElementById("occ-form").reset();
+      document.getElementById("occ-id").value = "";
+      document.getElementById("occ-date").value = currentDate;
+      document.getElementById("btn-cancel-occ").classList.add("hidden");
+    });
+
+    // Form Movimenti Effettivi
+    document.getElementById("act-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("act-id").value;
+      const tx = {
+        id: id || "act-" + Date.now(),
+        date: document.getElementById("act-date").value || currentDate,
+        name: document.getElementById("act-name").value.trim(),
+        type: document.getElementById("act-type").value,
+        amount: parseFloat(document.getElementById("act-amount").value) || 0
+      };
+
+      if (id) {
+        const idx = state.actualTransactions.findIndex(i => i.id === id);
+        if (idx > -1) state.actualTransactions[idx] = tx;
+      } else {
+        state.actualTransactions.push(tx);
+      }
+
+      document.getElementById("act-form").reset();
+      document.getElementById("act-id").value = "";
+      document.getElementById("act-date").value = currentDate;
+      document.getElementById("btn-cancel-act").classList.add("hidden");
+      await saveStateToDb();
+    });
+
+    document.getElementById("btn-cancel-act").addEventListener("click", () => {
+      document.getElementById("act-form").reset();
+      document.getElementById("act-id").value = "";
+      document.getElementById("act-date").value = currentDate;
+      document.getElementById("btn-cancel-act").classList.add("hidden");
+    });
 
     document.getElementById("btn-toggle-future").addEventListener("click", () => {
       showAllMonths = !showAllMonths;
@@ -604,38 +1202,82 @@
       URL.revokeObjectURL(url);
     }
 
+    // Export 1: Fisse e Periodiche
+    document.getElementById("btn-export-rec-csv").addEventListener("click", () => {
+      const header = "Stato;Descrizione;Tipo;Importo;Frequenza;Mese Inizio;Mese Fine\n";
+      const body = state.recurringItems.map(i =>
+        `${i.active ? "Attiva" : "Sospesa"};"${i.name}";${i.type === "income" ? "Entrata" : "Uscita"};${Number(i.amount).toFixed(2).replace(".", ",")};${freqLabels[i.freq] || i.freq};${i.start};${i.end || "Indeterminato"}`
+      ).join("\n");
+      downloadFile(`voci_fisse_periodiche_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-rec-txt").addEventListener("click", () => {
+      let txt = `ELENCO VOCI FISSE E PERIODICHE\n` + "=".repeat(70) + "\n";
+      state.recurringItems.forEach(i => {
+        const segno = i.type === "income" ? "+" : "-";
+        txt += `[${i.active ? "ATTIVA " : "SOSPESA"}] ${i.name} | ${segno}${fmtEuro(i.amount)} | ${freqLabels[i.freq] || i.freq} | Dal ${i.start}${i.end ? " al " + i.end : ""}\n`;
+      });
+      downloadFile(`voci_fisse_periodiche_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
+    });
+
+    // Export 2: Occasionali
+    document.getElementById("btn-export-occ-csv").addEventListener("click", () => {
+      const header = "Stato;Data;Descrizione;Tipo;Importo\n";
+      const body = state.occasionalItems.map(i =>
+        `${i.active ? "Attiva" : "Sospesa"};${i.date};"${i.name}";${i.type === "income" ? "Entrata" : "Uscita"};${Number(i.amount).toFixed(2).replace(".", ",")}`
+      ).join("\n");
+      downloadFile(`voci_occasionali_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-occ-txt").addEventListener("click", () => {
+      let txt = `ELENCO VOCI OCCASIONALI\n` + "=".repeat(70) + "\n";
+      state.occasionalItems.forEach(i => {
+        const segno = i.type === "income" ? "+" : "-";
+        txt += `[${i.active ? "ATTIVA " : "SOSPESA"}] ${formatDateIt(i.date)} | ${i.name} | ${segno}${fmtEuro(i.amount)}\n`;
+      });
+      downloadFile(`voci_occasionali_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
+    });
+
+    // Export 3: Movimenti Effettivi
+    document.getElementById("btn-export-act-csv").addEventListener("click", () => {
+      const header = "Data;Descrizione;Tipo;Importo\n";
+      const body = state.actualTransactions.map(tx =>
+        `${tx.date};"${tx.name}";${tx.type === "income" ? "Entrata" : "Uscita"};${Number(tx.amount).toFixed(2).replace(".", ",")}`
+      ).join("\n");
+      downloadFile(`movimenti_effettivi_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("btn-export-act-txt").addEventListener("click", () => {
+      const { monthlyBalances } = computeActualMonthlyBalances();
+      let txt = `MOVIMENTI EFFETTIVI REGISTRATI\n` + "=".repeat(70) + "\n";
+      state.actualTransactions.forEach(tx => {
+        const segno = tx.type === "income" ? "+" : "-";
+        txt += `${formatDateIt(tx.date)} | ${tx.name} | ${segno}${fmtEuro(tx.amount)}\n`;
+      });
+      txt += "\nSALDI MENSILI EFFETTIVI\n" + "-".repeat(40) + "\n";
+      Object.keys(monthlyBalances).sort().forEach(ym => {
+        txt += `${formatYmLabel(ym)}: Saldo fine mese ${fmtEuro(monthlyBalances[ym].balance)} (Netto ${fmtEuro(monthlyBalances[ym].net)})\n`;
+      });
+      downloadFile(`movimenti_effettivi_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
+    });
+
+    // Export 4: Proiezione
     document.getElementById("btn-export-proj-csv").addEventListener("click", () => {
-      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Dettaglio\n";
+      const header = "Mese;Entrate;Uscite;Delta;Saldo Progressivo;Saldo Reale Registrato;Dettaglio\n";
       const body = lastProjection.map(r =>
-        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};"${r.details}"`
+        `${r.ym};${r.income.toFixed(2).replace(".", ",")};${r.expense.toFixed(2).replace(".", ",")};${r.delta.toFixed(2).replace(".", ",")};${r.balance.toFixed(2).replace(".", ",")};${r.hasActualBalance ? "SI" : "NO"};"${r.details}"`
       ).join("\n");
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.csv`, header + body, "text/csv;charset=utf-8;");
     });
 
     document.getElementById("btn-export-proj-txt").addEventListener("click", () => {
       let txt = `PROIEZIONE CONTO CORRENTE SECONDARIO\nSaldo iniziale: ${fmtEuro(state.initialBalance)} (Partenza: ${state.startMonth} - Fine: ${state.endYear})\n`;
-      txt += "=".repeat(80) + "\n";
+      txt += "=".repeat(85) + "\n";
       lastProjection.forEach(r => {
-        txt += `${r.label.padEnd(10)} | Entrate: ${fmtEuro(r.income).padStart(10)} | Uscite: ${fmtEuro(r.expense).padStart(10)} | Saldo: ${fmtEuro(r.balance).padStart(11)} | ${r.details}\n`;
+        const tag = r.hasActualBalance ? "[SALDO REALE] " : "";
+        txt += `${r.label.padEnd(10)} | Entrate: ${fmtEuro(r.income).padStart(10)} | Uscite: ${fmtEuro(r.expense).padStart(10)} | Saldo: ${fmtEuro(r.balance).padStart(11)} | ${tag}${r.details}\n`;
       });
       downloadFile(`proiezione_conto_${state.startMonth}_${state.endYear}.txt`, txt, "text/plain;charset=utf-8;");
-    });
-
-    document.getElementById("btn-export-items-csv").addEventListener("click", () => {
-      const header = "Stato;Descrizione;Tipo;Importo;Frequenza;Mese Inizio;Mese Fine\n";
-      const body = state.items.map(i =>
-        `${i.active ? "Attiva" : "Sospesa"};"${i.name}";${i.type === "income" ? "Entrata" : "Uscita"};${Number(i.amount).toFixed(2).replace(".", ",")};${freqLabels[i.freq]};${i.start};${i.end || "Indeterminato"}`
-      ).join("\n");
-      downloadFile(`voci_conto_${currentYM}.csv`, header + body, "text/csv;charset=utf-8;");
-    });
-
-    document.getElementById("btn-export-items-txt").addEventListener("click", () => {
-      let txt = `ELENCO ENTRATE E USCITE CONFIGURATE\n` + "=".repeat(70) + "\n";
-      state.items.forEach(i => {
-        const segno = i.type === "income" ? "+" : "-";
-        txt += `[${i.active ? "ATTIVA " : "SOSPESA"}] ${i.name} | ${segno}${fmtEuro(i.amount)} | ${freqLabels[i.freq]} | Dal ${i.start}${i.end ? " al " + i.end : ""}\n`;
-      });
-      downloadFile(`voci_conto_${currentYM}.txt`, txt, "text/plain;charset=utf-8;");
     });
   </script>
 </body>
